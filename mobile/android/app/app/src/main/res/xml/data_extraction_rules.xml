@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Source: mobile/android/app/app/src/main/res/xml/data_extraction_rules.xml
-  Version: 0.2.0 — 2026-11-20
+  Version: 0.3.0 — 2026-12-11
   Why: Keeps the app's data out of device-to-device transfer on Android 12+,
        which ignores allowBackup="false". The list of personal dates lives in
        the WebView's localStorage beside the settings, in one LevelDB, so the
@@ -10,7 +10,11 @@
        (the device-protected storage used before first unlock). The
        <cloud-backup> block repeats the same list as belt-and-braces:
        allowBackup="false" already turns cloud backup off, and this keeps it
-       off should that attribute ever change.
+       off should that attribute ever change. On Android 16 QPR2+ an iOS
+       cross-platform transfer is blocked only because the manifest sets
+       android:allowBackup="false" (verified on an API 36.1 emulator, 11 Dec
+       2026); if that ever changes, a <cross-platform-transfer platform="ios">
+       block excluding every domain must be added.
   Env / Deps: Named by android:dataExtractionRules in AndroidManifest.xml;
        src/lib/android-manifest.test.ts fails if either block loses a domain.
 -->
