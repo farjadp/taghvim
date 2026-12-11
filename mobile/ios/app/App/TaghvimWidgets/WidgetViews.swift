@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: mobile/ios/app/App/TaghvimWidgets/WidgetViews.swift
-// Version: 0.5.3 — 2026-12-11
+// Version: 0.5.4 — 2026-12-11
 // Why: The designs Farjad picked, drawn in SwiftUI: small B (weekday, the
 //      numeral, the month), wide B (since 9 Oct, the Android widget ported
 //      after «ویجت‌ها خیلی محدوده» on X: a forest block with the numeral and
@@ -21,6 +21,8 @@
 //      beside Persian digits reads as «٠» (0.5.1). Full colour keeps the clay alone.
 //      Palette and the View helpers are shared with MonthView.swift (0.5.2);
 //      `offLine` also takes a bare flag so the month widget's header uses it (0.5.3).
+//      The wide widget's «weekday year» line may shrink to 0.8, as the small
+//      widget's does, so «پنجشنبه ۱۴۰۵، تعطیل» shrinks before it truncates (0.5.4).
 // Env / Deps: SwiftUI, WidgetKit, TaghvimCore.
 // ============================================================================
 
@@ -136,6 +138,7 @@ struct MediumView: View {
                             .font(.system(size: 18, weight: .bold))
                             .foregroundStyle(Palette.ink)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                         // The occasion, clay when it is a holiday; with none, the Gregorian
                         // date, isolated left to right so its digits keep their order.
                         if let occasion = day.occasion {
