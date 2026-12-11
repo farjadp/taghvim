@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: mobile/ios/app/App/TaghvimWidgets/WidgetViews.swift
-// Version: 0.3.0 — 2026-10-09
+// Version: 0.4.0 — 2026-12-11
 // Why: The designs Farjad picked, drawn in SwiftUI: small B (weekday, the
 //      numeral, the month), wide B (since 9 Oct, the Android widget ported
 //      after «ویجت‌ها خیلی محدوده» on X: a forest block with the numeral and
@@ -11,6 +11,9 @@
 //      clay on a day off. System font, as on Android. Right to left always,
 //      whatever the phone's language. Each widget is one VoiceOver element
 //      reading `day.spoken`, not the bare numeral and month.
+//      Tinted and Clear home screens (`.accented`) draw every pixel in one
+//      colour by its opacity alone, so the wide block is drawn faint there:
+//      solid, it became a slab the same colour as the numeral on it.
 // Env / Deps: SwiftUI, WidgetKit, TaghvimCore.
 // ============================================================================
 
@@ -86,6 +89,7 @@ struct SmallView: View {
 // Wide B — home screen, medium. Same proportions as Android's 4×1: the block is about
 // a quarter of the width and sits on the right, because the layout is right to left.
 struct MediumView: View {
+    @Environment(\.widgetRenderingMode) private var mode
     let day: WidgetDay?
 
     var body: some View {
@@ -102,7 +106,10 @@ struct MediumView: View {
                     .foregroundStyle(Palette.paper)
                     .frame(width: 104)
                     .frame(maxHeight: .infinity)
-                    .background(day.off ? Palette.clay : Palette.forest)
+                    // Full colour: the solid block of the design. Tinted / Clear keep only
+                    // opacity, and an opaque block under opaque text is one flat slab with
+                    // no numeral; at a quarter opacity it stays a panel and the numeral reads.
+                    .background((day.off ? Palette.clay : Palette.forest).opacity(mode == .fullColor ? 1 : 0.25))
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(day.weekday) \(fa(day.year))")
                             .font(.system(size: 18, weight: .bold))
