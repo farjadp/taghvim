@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/lib/widget-data.ts
-// Version: 0.1.0 — 2026-09-10
+// Version: 0.2.0 — 2026-10-12
 // Why: The occasions a native widget shows, as data. A widget runs no JavaScript,
 //      so the Android and iPhone widgets cannot call eventsForDate. Instead of
 //      re-implementing the event tables twice in Kotlin and Swift — two copies
@@ -14,8 +14,8 @@
 //      itself is written by scripts/build-widget-data.mjs and committed.
 // ============================================================================
 
-import { addDays, fromCalendar, MONTHS, toCalendar, WEEKDAYS } from './calendar';
-import { ALL_GROUPS, EVENTS_NOTICE, eventsForDate, hasOfficialLunarDate, type EventCategory, type EventGroups } from './events';
+import { addDays, fromCalendar, MONTHS, monthGrid, monthLength, toCalendar, WEEKDAYS } from './calendar';
+import { ALL_GROUPS, DEFAULT_GROUPS, EVENTS_NOTICE, eventsForDate, hasOfficialLunarDate, type EventCategory, type EventGroups } from './events';
 import { monthNames } from './month-names';
 
 // Bump when the shape changes, so a widget can refuse a file it cannot read
@@ -107,4 +107,68 @@ export function buildWidgetData(from: number = WIDGET_YEARS.from, to: number = W
     notice: EVENTS_NOTICE,
     days,
   };
+}
+
+// What the month widgets (Android's WidgetMonths, iPhone's port) are tested against:
+// the site's monthGrid, read through the rule the widget uses — a cell is «off» only
+// inside its own month, on Friday or a visible holiday, and carries a dot when any
+// visible row lands on it. Padding days from the neighbouring months carry neither.
+// Years outside WIDGET_YEARS have no data, so they get no occasions, exactly as the
+// widget's `covers` check: 1408 is in the list only because it is the nearest leap
+// year, and its Esfand pins the 30th-day geometry.
+export const MONTH_VECTOR_MONTHS: [number, number][] = [
+  ...[1405, 1406, 1407].flatMap((year) => Array.from({ length: 12 }, (_, i): [number, number] => [year, i + 1])),
+  [1408, 12],
+];
+
+// Instants that pick «today»; each must fall in a month the vectors list.
+export const MONTH_VECTOR_INSTANTS = [
+  '2026-10-02T08:00:00Z', // 10 Mehr 1405, Mehrgan
+  '2026-10-23T08:00:00Z', // 1 Aban 1405, a Friday: six rows
+  '2027-03-21T08:00:00Z', // 1 Farvardin 1406, Nowruz
+  '2027-03-20T20:29:59Z', // 29 Esfand 1405 at 23:59:59 Tehran
+  '2027-03-20T20:30:00Z', // the next Tehran midnight: 1 Farvardin 1406
+  '2026-12-25T10:00:00Z', // a mid-winter day
+  '2028-03-18T10:00:00Z', // 29 Esfand 1406
+] as const;
+
+export type MonthVectors = {
+  // Which groups the answers were read under: the widget's default.
+  groups: EventGroups;
+  // Per month, one line: [year, month, rows, cells]. A cell is [day, flags] with
+  // flags bit 0 = in this month, bit 1 = off, bit 2 = carries an occasion dot.
+  months: [number, number, number, [number, number][]][];
+  // [instant, year, month, index of today's cell, upcoming], where upcoming is up to
+  // three [day, title, holiday] from today to the month's end, a computed lunar
+  // holiday titled «… (احتمالی)» as the widget prints it.
+  today: [string, number, number, number, [number, string, 0 | 1][]][];
+};
+
+export function buildMonthVectors(): MonthVectors {
+  const groups = DEFAULT_GROUPS;
+  const covered = (year: number) => year >= WIDGET_YEARS.from && year <= WIDGET_YEARS.to;
+  const months = MONTH_VECTOR_MONTHS.map(([year, month]): MonthVectors['months'][number] => {
+    const cells = monthGrid(year, month).map((cell): [number, number] => {
+      const events = cell.inMonth && covered(year) ? eventsForDate(cell.date, groups) : [];
+      const off = cell.inMonth && (cell.isFriday || events.some((event) => event.holiday));
+      return [cell.persian.day, (cell.inMonth ? 1 : 0) | (off ? 2 : 0) | (events.length > 0 ? 4 : 0)];
+    });
+    return [year, month, cells.length / 7, cells];
+  });
+  const today = MONTH_VECTOR_INSTANTS.map((instant): MonthVectors['today'][number] => {
+    const { year, month, day } = toCalendar(new Date(instant));
+    const cells = monthGrid(year, month);
+    const index = cells.findIndex((cell) => cell.inMonth && cell.persian.day === day);
+    const upcoming: [number, string, 0 | 1][] = [];
+    for (let d = day; d <= monthLength(year, month) && upcoming.length < 3; d += 1) {
+      const date = fromCalendar({ year, month, day: d });
+      const pinned = hasOfficialLunarDate(date);
+      for (const event of eventsForDate(date, groups)) {
+        const uncertain = event.category === 'religious' && !pinned;
+        upcoming.push([d, uncertain ? `${event.title} (احتمالی)` : event.title, event.holiday ? 1 : 0]);
+      }
+    }
+    return [instant, year, month, index, upcoming.slice(0, 3)];
+  });
+  return { groups, months, today };
 }

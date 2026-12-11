@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/lib/widget-data.test.ts
-// Version: 0.1.0 — 2026-09-10
+// Version: 0.2.0 — 2026-10-12
 // Why: The widget shows what the site shows, or it is lying in two places. These
 //      hold the committed data files to the code that writes them and hold the
 //      widget's filter to eventsForDate on every day, for every set of groups.
@@ -14,6 +14,7 @@ import { addDays, fromCalendar, monthLength, toCalendar } from './calendar';
 import { eventsForDate, type EventGroups } from './events';
 import {
   buildJalaliVectors,
+  buildMonthVectors,
   buildWidgetData,
   visibleWidgetEvents,
   WIDGET_DATA_VERSION,
@@ -32,6 +33,7 @@ describe('widget data', () => {
   it('is committed exactly as the code would write it — run npm run build:widget-data', () => {
     expect(shared('widget-data.json')).toEqual(data);
     expect(shared('jalali-vectors.json')).toEqual(buildJalaliVectors());
+    expect(shared('month-vectors.json')).toEqual(buildMonthVectors());
   });
 
   it('filters to exactly what eventsForDate shows, for every group combination on every day', () => {

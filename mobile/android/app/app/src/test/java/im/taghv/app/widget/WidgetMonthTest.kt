@@ -1,19 +1,27 @@
 // ============================================================================
 // Source: mobile/android/app/app/src/test/java/im/taghv/app/widget/WidgetMonthTest.kt
-// Version: 0.1.0 — 2026-10-10
+// Version: 0.2.0 — 2026-10-12
 // Why: The month widget's grid, checked on the JVM against the site's own rules:
 //      Saturday first, padded to whole weeks, six rows only when the month needs
 //      them, Friday and holidays off, today marked once, and the occasion list
-//      starting today and never longer than three.
-// Env / Deps: JUnit 4, org.json; reads ../../../shared/widget-data.json.
+//      starting today and never longer than three. The last test walks every
+//      month in shared/month-vectors.json, generated from the site's monthGrid,
+//      cell by cell — the file the iPhone port is held to as well.
+// Env / Deps: JUnit 4, org.json; reads ../../../shared/widget-data.json and month-vectors.json.
 // ============================================================================
 
 package im.taghv.app.widget
 
 import im.taghv.core.EventGroups
+import im.taghv.core.GregorianDate
+import im.taghv.core.Jalali
+import im.taghv.core.PersianDate
+import im.taghv.core.Today
 import im.taghv.core.WidgetData
 import java.io.File
 import java.time.Instant
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -67,5 +75,58 @@ class WidgetMonthTest {
         val month = WidgetMonths.at(Instant.parse("2026-08-01T08:00:00Z"), data, older = true)
         assertEquals("امرداد", month.month)
         assertTrue(month.spoken.startsWith("امرداد ۱۴۰۵؛ امروز "))
+    }
+
+    @Test
+    fun agreesWithTheSitesMonthGridInEveryVectorMonth() {
+        val vectors = JSONObject(File("../../../shared/month-vectors.json").readText())
+        val groups = vectors.getJSONObject("groups").let {
+            EventGroups(it.getBoolean("religious"), it.getBoolean("state"), it.getBoolean("world"), it.getBoolean("festival"))
+        }
+        assertEquals(EventGroups.DEFAULT, groups)
+        val months = vectors.getJSONArray("months")
+        assertTrue(months.length() >= 37)
+        for (i in 0 until months.length()) {
+            val entry = months.getJSONArray(i)
+            val year = entry.getInt(0)
+            val monthNo = entry.getInt(1)
+            // Noon on the 1st, Tehran: any instant inside the month builds the same grid.
+            val g = Jalali.gregorian(PersianDate(year, monthNo, 1))
+            val instant = java.time.LocalDate.of(g.year, g.month, g.day).atTime(12, 0).atZone(Today.TEHRAN).toInstant()
+            val month = WidgetMonths.at(instant, data, groups)
+            val label = "$year-$monthNo"
+            assertEquals(label, entry.getInt(2), month.rows)
+            val cells = entry.getJSONArray(3)
+            assertEquals(label, cells.length(), month.cells.size)
+            for (c in 0 until cells.length()) {
+                val expected = cells.getJSONArray(c)
+                val flags = expected.getInt(1)
+                val cell = month.cells[c]
+                assertEquals("$label cell $c day", expected.getInt(0), cell.day)
+                assertEquals("$label cell $c inMonth", flags and 1 != 0, cell.inMonth)
+                assertEquals("$label cell $c off", flags and 2 != 0, cell.off)
+                assertEquals("$label cell $c occasion", flags and 4 != 0, cell.occasion)
+            }
+        }
+        val todays = vectors.getJSONArray("today")
+        assertTrue(todays.length() >= 7)
+        for (i in 0 until todays.length()) {
+            val entry = todays.getJSONArray(i)
+            val label = entry.getString(0)
+            val month = WidgetMonths.at(Instant.parse(label), data, groups)
+            val persian = Today.persian(Instant.parse(label))
+            assertEquals(label, entry.getInt(1), persian.year)
+            assertEquals(label, entry.getInt(2), persian.month)
+            assertEquals("$label today", entry.getInt(3), month.cells.indexOfFirst { it.today })
+            assertEquals(label, 1, month.cells.count { it.today })
+            val upcoming: JSONArray = entry.getJSONArray(4)
+            assertEquals("$label upcoming size", upcoming.length(), month.upcoming.size)
+            for (u in 0 until upcoming.length()) {
+                val expected = upcoming.getJSONArray(u)
+                assertEquals("$label upcoming $u day", expected.getInt(0), month.upcoming[u].day)
+                assertEquals("$label upcoming $u title", expected.getString(1), month.upcoming[u].title)
+                assertEquals("$label upcoming $u holiday", expected.getInt(2) == 1, month.upcoming[u].holiday)
+            }
+        }
     }
 }
