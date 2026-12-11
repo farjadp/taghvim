@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: tests/about-privacy.spec.ts
-// Version: 0.1.0 — 2026-12-11
+// Version: 0.1.1 — 2026-12-11
 // Why: /about#privacy is a public claim the store listings link to. Pins the
 //      extension heading (Chrome and Firefox share a bundle) and the apps
 //      section: no internet, no memorial, no backup, widgets read no dates.
@@ -17,7 +17,8 @@ test("the privacy section covers both browsers and the apps", async ({ page }) =
   await expect(privacy).toContainText("برنامه اجازهٔ دسترسی به اینترنت ندارد");
   await expect(privacy).toContainText("یادبود جاویدنامان در آن‌ها نیست");
   await expect(privacy).toContainText("پشتیبان‌گیری ابری و انتقال به گوشی تازه کنار گذاشته شده است");
-  await expect(privacy).toContainText("در برگهٔ اشتراک‌گذاری جایی برایش انتخاب کنی");
+  await expect(privacy).toContainText("فایل «تاریخ‌های من» و کارت روز فقط وقتی از گوشی بیرون می‌روند");
+  await expect(privacy).toContainText("«تاریخ‌های من» محتواست نه تنظیم");
   await expect(privacy).toContainText("ویجت‌ها فقط تنظیمات نمایش را می‌خوانند، نه تاریخ‌های تو را");
   await expect(privacy).toContainText("آخرین به‌روزرسانی: ۲۰ آذر ۱۴۰۵");
   // The memorial stays the one exception on the site; the page must still say so.
