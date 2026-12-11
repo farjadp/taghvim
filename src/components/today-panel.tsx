@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/components/today-panel.tsx
-// Version: 0.9.49 — 2026-11-20
+// Version: 0.9.50 — 2026-12-11
 // Why: Hero: today in Persian with the live Tehran clock and any second
 //      clocks, plus a side card holding the same day in the Gregorian and
 //      Hijri calendars and its zodiac sign. Exported in two halves, TodayHero
@@ -99,8 +99,10 @@ export function TodayHero({ now, initialNow, groups, cardStyle, backgrounds }: {
     }
   }
 
+  // z-10: `isolate` alone left the hero at z auto, so below lg the second calendars card,
+  // later in the DOM, painted over the city picker's last row and swallowed its clicks.
   return (
-      <div className="relative isolate rounded-[1.75rem] bg-forest-deep px-7 py-7 text-white sm:px-9">
+      <div className="relative isolate z-10 rounded-[1.75rem] bg-forest-deep px-7 py-7 text-white sm:px-9">
         {/* will-change gives the motif its own layer: Android WebView 133 left stale tiles under the
             translucent SVG when the second clocks grew the hero after first paint, so the clock
             appeared to spill out of the card. Reproduced and fixed on the API 36 emulator. */}
