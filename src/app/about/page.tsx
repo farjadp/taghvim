@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/app/about/page.tsx
-// Version: 0.9.18 — 2026-10-07
+// Version: 0.9.19 — 2026-12-11
 // Why: Static about page: what the app does, what it deliberately leaves out.
 // Env / Deps: Server component; shares SiteHeader/SiteFooter with the contact page.
 // ============================================================================
@@ -165,12 +165,32 @@ export default function AboutPage() {
               کانال نمی‌رسد.
             </p>
 
-            <h3 className="pt-2 text-sm font-semibold text-ink">افزونهٔ کروم</h3>
+            <h3 className="pt-2 text-sm font-semibold text-ink">افزونهٔ کروم و فایرفاکس</h3>
             <p>
-              افزونهٔ تب جدید هیچ مجوزی نمی‌خواهد و <strong className="font-medium text-ink">هیچ
+              افزونهٔ تب جدید، در کروم و در فایرفاکس، هیچ مجوزی نمی‌خواهد و <strong className="font-medium text-ink">هیچ
               درخواست شبکه‌ای نمی‌فرستد</strong>؛ یادبود در آن نیست، پس آن یک استثنا هم وجود
               ندارد. تنظیماتش جدا از سایت و در حافظهٔ خود افزونه می‌ماند. یک بررسی خودکار
               بعد از هر بیلد، نبودِ هر درخواست شبکه‌ای را در بستهٔ نهایی تأیید می‌کند.
+            </p>
+
+            {/* Every sentence here was checked against the code on 11 Dec 2026:
+                AndroidManifest.xml (no INTERNET, allowBackup=false, data_extraction_rules
+                with cloud-backup and device-transfer), AppDelegate.swift (the backup flag is
+                SET; that iOS honours it was only seen on the simulator, so it is worded as a
+                request), FileExportPlugin.kt / .swift (a share sheet the person opens),
+                WidgetSyncPlugin.kt / .swift (five view booleans, no dates). */}
+            <h3 className="pt-2 text-sm font-semibold text-ink">برنامهٔ اندروید و آیفون/آیپد</h3>
+            <p>
+              برنامه‌ها همان تقویم افزونه‌اند و{" "}
+              <strong className="font-medium text-ink">هیچ درخواستی به اینترنت نمی‌فرستند</strong>؛
+              یادبود جاویدنامان در آن‌ها نیست. در اندروید این را خودِ سیستم تضمین می‌کند:
+              برنامه اجازهٔ دسترسی به اینترنت ندارد. تنظیمات و «تاریخ‌های من» در برنامه فهرستی
+              جدا از سایت و افزونه است و فقط در خود برنامه نگه داشته می‌شود؛ این فهرست ممکن
+              است نام آدم‌ها را داشته باشد. در اندروید پشتیبان‌گیری ابری و انتقال به گوشی
+              تازه کنار گذاشته شده است؛ در آیفون و آیپد برنامه از سیستم می‌خواهد این فهرست را
+              در پشتیبان دستگاه نگذارد. خروجی تقویم فقط وقتی از گوشی بیرون می‌رود که خودت
+              در برگهٔ اشتراک‌گذاری جایی برایش انتخاب کنی. ویجت‌ها فقط تنظیمات نمایش را
+              می‌خوانند، نه تاریخ‌های تو را.
             </p>
 
             <h3 className="pt-2 text-sm font-semibold text-ink">میزبانی</h3>
@@ -179,7 +199,7 @@ export default function AboutPage() {
               می‌دارد. ما از آن‌ها برای شناسایی یا ردیابی کسی استفاده نمی‌کنیم و چیزی به آن
               اضافه نکرده‌ایم.
             </p>
-            <p className="text-xs">آخرین به‌روزرسانی: ۱۵ مهر ۱۴۰۵</p>
+            <p className="text-xs">آخرین به‌روزرسانی: ۲۰ آذر ۱۴۰۵</p>
           </div>
         </section>
 
