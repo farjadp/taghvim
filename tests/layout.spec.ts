@@ -1,7 +1,8 @@
 // ============================================================================
 // Source: tests/layout.spec.ts
-// Version: 0.1.0 — 2026-12-11
-// Why: The home page's row order (taghvim-layout), edited from the gear menu:
+// Version: 0.2.0 — 2026-12-11
+// Why: Hash links land on the right row when an order is stored; the down move
+//      restores focus and the bottom edge speaks twice. The home page's row order (taghvim-layout), edited from the gear menu:
 //      the default is today's page unchanged at three widths, a keyboard-only
 //      move holds focus and speaks the new place, the order survives a reload,
 //      reset removes the key, corrupt or partial records fall back, switched-off
@@ -160,9 +161,9 @@ test("a switched-off row keeps its slot and comes back where it was", async ({ p
   await expect(page.locator("main > div").first()).toHaveAttribute("data-row", "memorial");
 });
 
-test("the open menu stays inside the screen on a phone, at 320, 360 and 390", async ({ page }, testInfo) => {
+test("the open menu stays inside the screen on a phone, at 320, 360, 375 and 390", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile", "sizes are set explicitly below");
-  for (const width of [320, 360, 390]) {
+  for (const width of [320, 360, 375, 390]) {
     for (const custom of [undefined, JSON.stringify({ order: ["tools", "month", "today", "month-names", "memorial", "prayer"] })]) {
       await open(page, width, 664, custom);
       await gear(page).click();
@@ -208,4 +209,58 @@ test("the help page names the controls by the labels the menu shows", async ({ p
   await expect(page.getByRole("button", { name: "بازگشت به چیدمان پیش‌فرض" })).toBeVisible();
   await page.goto("/help");
   for (const label of ["چیدمان صفحه", "بازگشت به چیدمان پیش‌فرض", "تنظیمات نمایش"]) await expect(section).toContainText(label);
+});
+
+// A visitor with a stored order: the hash handling must wait for the custom tree, or it scrolls
+// in the default one and the row is somewhere else a moment later.
+const STORED = JSON.stringify({ order: ["memorial", "prayer", "today", "month", "tools"] });
+async function openHash(page: Page, hash: string, order = STORED) {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page.evaluate(({ key, value }) => localStorage.setItem(key, value), { key: KEY, value: order });
+  // Load the hash URL fresh, then reload it: the second load is the one a returning visitor makes.
+  await page.goto("about:blank");
+  await page.goto(`/${hash}`);
+  await page.reload();
+  await expect(page.locator("#main")).toHaveAttribute("data-layout", "custom");
+}
+const inView = (page: Page, selector: string) => page.evaluate((sel) => { const r = document.querySelector(sel)!.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; }, selector);
+
+test("/#dates with a stored order opens the dates tab and scrolls to the tools where they now are", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "size is set explicitly");
+  // Tools first: the default tree scrolls them a screen or two down, the custom one has them at the top.
+  await openHash(page, "#dates", JSON.stringify({ order: ["tools", "month", "today", "memorial"] }));
+  await expect(page.getByRole("tab", { name: "تاریخ‌های من" })).toHaveAttribute("aria-selected", "true");
+  await expect.poll(() => inView(page, "#tools")).toBe(true);
+});
+
+test("/#calendar with a stored order scrolls to the month where it now is", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "size is set explicitly");
+  await openHash(page, "#calendar");
+  await expect.poll(() => inView(page, "#calendar")).toBe(true);
+});
+
+test("moves a row down with the keyboard: focus stays, the place is spoken, the bottom edge speaks twice", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile", "size is set explicitly");
+  await open(page, 1280, 800);
+  await gear(page).focus();
+  await page.keyboard.press("Enter");
+  const target = "بردن امروز و ساعت به پایین";
+  const active = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
+  await page.getByRole("button", { name: target }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status").filter({ hasText: "جای ۲ از ۴" })).toHaveCount(1);
+  await expect.poll(active).toBe(target);
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: target })).toHaveAttribute("aria-disabled", "true");
+  await expect.poll(active).toBe(target);
+  // Bottom edge: the same sentence twice in a row must still be a change of text.
+  await page.keyboard.press("Enter");
+  const status = page.getByRole("status").filter({ hasText: "همین حالا پایین‌ترین است" });
+  await expect(status).toHaveCount(1);
+  const first = await status.textContent();
+  await page.keyboard.press("Enter");
+  await expect.poll(async () => await status.textContent()).not.toBe(first);
+  await expect(status).toHaveCount(1);
 });
