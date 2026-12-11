@@ -18,6 +18,10 @@ describe("numeric input", () => {
     expect(parseNumericInput("۱۴۰۳")).toBe(1403);
     expect(parseNumericInput("١٢")).toBe(12);
     expect(parseNumericInput(" 25 ")).toBe(25);
+    // Android keyboards wrap numbers in direction marks and space them oddly.
+    expect(parseNumericInput("\u200F۱۴۰۵\u200E")).toBe(1405);
+    expect(parseNumericInput("\u200c۲۵\u00a0")).toBe(25);
+    expect(parseNumericInput("\u202B٧\u202C")).toBe(7);
   });
   it("rejects blank, fractions and partial numbers", () => {
     for (const input of ["", "  ", "12x", "1.2", "1e3", "-1"]) expect(() => parseNumericInput(input)).toThrow();

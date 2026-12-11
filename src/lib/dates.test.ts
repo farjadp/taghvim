@@ -8,10 +8,11 @@
 // ============================================================================
 
 import { describe, expect, it } from 'vitest';
+import { parseNumericInput } from './date-tools';
 import { dayKey, fromCalendar, toCalendar } from './calendar';
 import {
   addDate, buildDatesFile, DATES_DESCRIPTION_APP, DATES_KEY, DATES_NOTICE, DATES_NOTICE_APP, DATES_NOTICE_EXTENSION, datesCopyFor, datesOn, EXPORT_MONTHS, MAX_DATES,
-  nextOccurrence, occurrenceIn, readDates, removeDate, saveDates, upcomingDates,
+  nextOccurrence, occurrenceIn, pastDates, readDates, removeDate, saveDates, upcomingDates,
   type Anniversary,
 } from './dates';
 
@@ -300,5 +301,42 @@ describe('wording per surface', () => {
     for (const target of ['chrome', 'firefox'] as const) {
       expect(datesCopyFor(target)).toEqual({ notice: DATES_NOTICE_EXTENSION });
     }
+  });
+});
+
+describe('issue #4: a one-time date typed in Persian digits', () => {
+  // 20 Azar 1405, the day the report was investigated.
+  const now = persian(1405, 9, 20);
+  const draft = (year: string) => ({
+    title: 'جلسه', category: 'work' as const, repeat: 'once' as const,
+    month: parseNumericInput('۱۱'), day: parseNumericInput('۲۵'), year: parseNumericInput(year),
+  });
+
+  it('a future one is saved and listed as upcoming', () => {
+    const list = addDate([], draft('۱۴۰۵'));
+    expect(list).toHaveLength(1);
+    expect(upcomingDates(list, now).map((item) => item.entry.title)).toEqual(['جلسه']);
+    expect(pastDates(list, now)).toEqual([]);
+  });
+
+  it('a past one is saved, hidden from upcoming, and kept in pastDates so it can be deleted', () => {
+    const list = addDate([], { ...draft('۱۴۰۵'), month: 2, day: 7 });
+    expect(list).toHaveLength(1);
+    expect(upcomingDates(list, now)).toEqual([]);
+    expect(pastDates(list, now).map((item) => item.entry.id)).toEqual([list[0].id]);
+  });
+
+  it('pastDates lists only past one-offs, the most recent first', () => {
+    const list = [
+      entry({ id: 'old', category: 'work', repeat: 'once', month: 1, day: 1, year: 1404 }),
+      entry({ id: 'recent', category: 'work', repeat: 'once', month: 2, day: 1, year: 1405 }),
+      entry({ id: 'soon', category: 'work', repeat: 'once', month: 11, day: 1, year: 1405 }),
+      entry({ id: 'yearly' }),
+    ];
+    expect(pastDates(list, now).map((item) => item.entry.id)).toEqual(['recent', 'old']);
+  });
+
+  it('an empty year on a one-off is refused with the year message', () => {
+    expect(() => addDate([], { ...draft('۱۴۰۵'), year: null })).toThrow(/سال/);
   });
 });

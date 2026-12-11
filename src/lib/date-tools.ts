@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/lib/date-tools.ts
-// Version: 0.3.0 — 2026-10-09
+// Version: 0.3.1 — 2026-12-11
 // Why: Helpers for the tools panel: digit normalisation, age maths, and reading
 //      a date written in words («۱۵ خرداد ۱۴۰۶», «۲۵ دسامبر ۲۰۲۶», «فردا») for
 //      «تبدیل تاریخ», where one text field replaced a field, a list and a field
@@ -13,7 +13,11 @@ import { MONTH_NAMES } from "./month-names";
 
 // Accepts Persian (۰-۹), Arabic-Indic (٠-٩) and Latin digits; rejects anything else.
 export function parseNumericInput(value: string): number {
-  const normalized = value.trim().replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+  // Phone keyboards wrap digits in direction marks (U+200E/F, U+202A-E, U+2066-9), the zero-width
+  // non-joiner and no-break spaces; none of them is visible, all of them failed `\d`, and the
+  // visitor saw «عدد معتبر» for a number that looked right. Stripped before anything else.
+  const bare = value.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "").replace(/\s+/g, " ");
+  const normalized = bare.trim().replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
   if (!/^\d+$/.test(normalized) || !Number.isSafeInteger(Number(normalized))) throw new RangeError("عدد معتبر وارد کنید.");
   return Number(normalized);
 }

@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/lib/dates.ts
-// Version: 0.4.4 — 2026-11-20
+// Version: 0.4.5 — 2026-12-11
 // Why: The visitor's own dates — birthdays, instalments, appointments, the lot:
 //      stored in their browser,
 //      never sent anywhere, and exportable as an .ics so their own calendar
@@ -247,6 +247,17 @@ export function upcomingDates(dates: Anniversary[], now: Date, limit?: number): 
     .filter((item) => item.days >= 0 || item.entry.repeat !== 'once')
     .sort((a, b) => a.days - b.days);
   return limit === undefined ? list : list.slice(0, limit);
+}
+
+/**
+ * One-time dates whose day has gone, most recent first. `upcomingDates` hides them on
+ * purpose, but a list that hides what the visitor just typed reads as «not added» and leaves
+ * a row nobody can delete (issue #4) — so the tool lists these after the upcoming ones.
+ */
+export function pastDates(dates: Anniversary[], now: Date): UpcomingDate[] {
+  return dates.map((entry) => nextOccurrence(entry, now))
+    .filter((item) => item.entry.repeat === 'once' && item.days < 0)
+    .sort((a, b) => b.days - a.days);
 }
 
 /** The entries falling on one civil day, for marking a calendar cell. */
