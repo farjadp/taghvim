@@ -59,7 +59,7 @@ describe('privacy sentence names every stored setting', () => {
   it('finds the keys it is meant to guard', () => {
     expect(keys).toEqual(expect.arrayContaining([
       'taghvim-city', 'taghvim-theme', 'taghvim-accent', 'taghvim-motif', 'taghvim-font',
-      'taghvim-size', 'taghvim-clocks', 'taghvim-card', 'taghvim-view', 'taghvim-scope', 'taghvim-dates',
+      'taghvim-size', 'taghvim-clocks', 'taghvim-card', 'taghvim-layout', 'taghvim-view', 'taghvim-scope', 'taghvim-dates',
     ]));
   });
 

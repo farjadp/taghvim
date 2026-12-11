@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/lib/privacy-settings.ts
-// Version: 0.1.0 — 2026-12-11
+// Version: 0.2.0 — 2026-12-11
 // Why: The settings /about#privacy says are kept in the browser, one phrase per
 //      localStorage key, so the page renders from this list and a test can fail
 //      when a key is written without being named to the visitor.
@@ -19,6 +19,7 @@ export const PRIVACY_SETTINGS: { key: string; phrase: string }[] = [
   { key: 'taghvim-size', phrase: 'اندازهٔ قلم' },
   { key: 'taghvim-clocks', phrase: 'ساعت شهرهای انتخابی' },
   { key: 'taghvim-card', phrase: 'پس‌زمینهٔ تصویر روز' },
+  { key: 'taghvim-layout', phrase: 'ترتیب بخش‌های صفحه' },
   { key: 'taghvim-view', phrase: 'و اینکه کدام دسته از مناسبت‌ها و کدام نام ماه‌ها را می‌بینی' },
 ];
 
