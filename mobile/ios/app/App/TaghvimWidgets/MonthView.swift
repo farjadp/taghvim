@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: mobile/ios/app/App/TaghvimWidgets/MonthView.swift
-// Version: 0.1.0 — 2026-12-11
+// Version: 0.2.0 — 2026-12-11
 // Why: The month widget on the iPhone, Android's MonthWidget ported (Farjad,
 //      11 Dec): one widget kind in two families. Medium is design A — the month
 //      and year, the weekday, the letters ش…ج and the Saturday-first grid, right
@@ -13,6 +13,12 @@
 //      also on a day off, as widget_today.xml does. Tinted and Clear keep only
 //      opacity, so the off numerals, the Friday letter, the disc and the dots are
 //      `.widgetAccentable()`: a day off stays told apart from the rest.
+//      0.2.0: in Tinted and Clear the disc and its paper numeral both came out
+//      white, so today was a blank circle, and the clay of a day off was lost.
+//      There today is a 1.5pt accentable ring with the numeral inside, a day off
+//      is a bold accentable numeral, and the header says «جمعه، تعطیل» through
+//      `offLine`, as the small and wide widgets do (option B). Full colour is
+//      untouched.
 //      The numeral size follows the row height, so a six-row month on medium
 //      keeps numerals of at least 11pt. One VoiceOver element: `month.spoken`.
 // Env / Deps: SwiftUI, WidgetKit, TaghvimCore; Palette and the View helpers in
@@ -73,6 +79,7 @@ private let letters = ["ش", "ی", "د", "س", "چ", "پ", "ج"]
 
 struct MonthView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var mode
     let month: WidgetMonth?
 
     var body: some View {
@@ -103,7 +110,8 @@ struct MonthView: View {
             Text(month.month).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
             Text(fa(month.year)).font(.system(size: 15)).foregroundStyle(Palette.muted)
             Spacer(minLength: 4)
-            Text(month.weekday).font(.system(size: 11)).foregroundStyle(Palette.muted)
+            Text(offLine(month.weekday, off: month.cells.first(where: \.today)?.off ?? false, mode))
+                .font(.system(size: 11)).foregroundStyle(Palette.muted)
         }
         .lineLimit(1)
         .padding(.horizontal, 6)
@@ -145,7 +153,19 @@ struct MonthView: View {
     @ViewBuilder private func cell(_ cell: MonthCell, size: CGFloat, disc: CGFloat) -> some View {
         let numeral = Text(fa(cell.day)).font(.system(size: size, weight: cell.today ? .bold : .regular))
         ZStack {
-            if cell.today {
+            if mode != .fullColor && cell.today {
+                // Tinted/Clear: a filled disc and its numeral render the same white,
+                // so a ring keeps the numeral readable inside it.
+                Circle().stroke(Palette.forest, lineWidth: 1.5)
+                    .frame(width: disc - 1.5, height: disc - 1.5).widgetAccentable()
+                Text(fa(cell.day)).font(.system(size: size, weight: .heavy))
+                    .foregroundStyle(cell.off ? Palette.clay : Palette.ink)
+                    .widgetAccentable(cell.off)
+            } else if mode != .fullColor && cell.inMonth && cell.off {
+                // Only opacity survives, so weight tells a day off apart.
+                Text(fa(cell.day)).font(.system(size: size, weight: .heavy))
+                    .foregroundStyle(Palette.clay).widgetAccentable()
+            } else if cell.today {
                 Circle().fill(Palette.forest).frame(width: disc, height: disc).widgetAccentable()
                 numeral.foregroundStyle(Palette.paper)
             } else if !cell.inMonth {
