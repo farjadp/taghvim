@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: tests/extension.spec.ts
-// Version: 0.9.46 — 2026-10-09
+// Version: 0.9.54 — 2026-12-11
 // Why: Loads the BUILT new-tab page — the same files the browser would load —
 //      from a throwaway static server with every other origin blocked, and
 //      reads the Tehran date off it. A build that needs the network, or that
@@ -219,5 +219,47 @@ test("draws the day as an image without leaving the page", async ({ page }) => {
 
   // The whole point: the image is produced in the browser, so a package that
   // promises no network must not have started making one to draw it.
+  expect(foreign, "the page reached outside its own origin").toEqual([]);
+});
+
+// Below lg the shell opens on the month (the site's phone rule, and an iPad in portrait is
+// below lg too); a stored order swaps today and the month, and nothing leaves the page.
+test("opens on the month below lg and lets a stored order swap it with today", async ({ page }) => {
+  const foreign: string[] = [];
+  page.on("request", (request) => { if (!request.url().startsWith(origin) && !request.url().startsWith("data:") && !request.url().startsWith("blob:")) foreign.push(request.url()); });
+  const tops = () => page.evaluate(() => ({
+    calendar: Math.round(document.querySelector("#calendar")!.getBoundingClientRect().top + window.scrollY),
+    hero: Math.round(document.querySelector("h1")!.getBoundingClientRect().top + window.scrollY),
+    calendarX: Math.round(document.querySelector("#calendar")!.getBoundingClientRect().left),
+    heroX: Math.round(document.querySelector("h1")!.getBoundingClientRect().left),
+  }));
+  for (const [width, height] of [[390, 844], [834, 1194]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`${origin}/newtab.html`);
+    await expect(page.locator("#calendar")).toBeVisible();
+    const y = await tops();
+    expect(y.calendar, `${width} default`).toBeLessThan(y.hero);
+    // A stored order puts today first again at the same width.
+    await page.evaluate(() => localStorage.setItem("taghvim-layout", JSON.stringify({ order: ["today", "month"] })));
+    await page.reload();
+    await expect(page.locator("#calendar")).toBeVisible();
+    await expect.poll(async () => { const t = await tops(); return t.hero < t.calendar; }, { message: `${width} stored today-first` }).toBe(true);
+    await page.evaluate(() => localStorage.removeItem("taghvim-layout"));
+  }
+  // From lg the columns: today on the right (first in RTL) by default, the month there when stored first.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`${origin}/newtab.html`);
+  await expect(page.locator("#calendar")).toBeVisible();
+  let x = await tops();
+  expect(x.heroX).toBeGreaterThan(x.calendarX);
+  await page.evaluate(() => localStorage.setItem("taghvim-layout", JSON.stringify({ order: ["month", "today"] })));
+  await page.reload();
+  await expect.poll(async () => { const t = await tops(); return t.calendarX > t.heroX; }).toBe(true);
+  // The editor is in the gear menu here too, with the shell's own two rows and the shell's names.
+  await page.getByRole("button", { name: "تنظیمات نمایش" }).click();
+  await expect(page.getByRole("list", { name: "ترتیب بخش‌های صفحه" }).getByRole("listitem")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "بردن امروز و مناسبت‌ها به پایین" })).toBeVisible();
+  await page.getByRole("button", { name: "بازگشت به چیدمان پیش‌فرض" }).click();
+  expect(await page.evaluate(() => localStorage.getItem("taghvim-layout"))).toBeNull();
   expect(foreign, "the page reached outside its own origin").toEqual([]);
 });
