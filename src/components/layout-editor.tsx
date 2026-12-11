@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/components/layout-editor.tsx
-// Version: 0.2.0 — 2026-12-11
+// Version: 0.3.0 — 2026-12-11
 // Why: The home page's row order, edited from the gear menu (Farjad's variant C,
 //      11 Dec): an ordered list with «بردن … به بالا / پایین» buttons, a reset, and
 //      a polite live region that says the new place. Buttons only, no drag — the
@@ -40,10 +40,13 @@ export function useHomeLayout(visible: (id: PanelId) => boolean, profile: Layout
   const [stored, setStored] = useState<PanelId[] | null>(null);
   const [seed, setSeed] = useState<PanelId[]>([...profile.desktop]);
   const [message, setMessage] = useState("");
+  // True once the storage read has been applied, so a hash link can wait for the tree it will land in.
+  const [ready, setReady] = useState(false);
   const flip = useRef(false);
   useEffect(() => {
     setStored(readLayout(undefined, profile.known, profile.desktop));
     setSeed(defaultForWidth(profile));
+    setReady(true);
     // The profile is a module constant; reading once after hydration is the point.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -55,6 +58,8 @@ export function useHomeLayout(visible: (id: PanelId) => boolean, profile: Layout
 
   return {
     profile,
+    /** False until the stored order has been read; the page is still the default tree until then. */
+    ready,
     /** True once the visitor has moved something; false means the page's own default. */
     custom: stored !== null,
     working,

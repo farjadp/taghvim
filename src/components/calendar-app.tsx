@@ -1,9 +1,10 @@
 // ============================================================================
 // Source: src/components/calendar-app.tsx
-// Version: 0.9.54 — 2026-12-11
+// Version: 0.9.54 (rev 2) — 2026-12-11
 // Why: Client shell that owns app state: live Tehran clock, selected day,
 //      visible month, active tool tab and independent event/panel visibility.
-//      Two skip links: the main content, and the month grid itself, which sits
+//      The home page's row order (taghvim-layout) picks which <main> is drawn, and hash
+//      links wait for it. Two skip links: the main content, and the month grid itself, which sits
 //      after the hero and second calendars in reading order on every screen.
 // Env / Deps: lib/view guards taghvim-view persistence and legacy migration.
 // ============================================================================
@@ -50,22 +51,6 @@ export function CalendarApp({ initialNow, person, backgrounds, rates }: { initia
   const [cardStyle, setCardStyle] = useState<CardStyle>(DEFAULT_CARD_STYLE);
   const followingToday = useRef(true);
   useEffect(() => { setPreferences(readView()); setDates(readDates()); setDatesReady(true); setCardStyle(readCardStyle()); }, []);
-  // `/#dates` and friends open that tool directly. Without this the only way to link at a
-  // tool is to link at the page and describe where to click, which is how the personal
-  // dates ended up unreachable when they lived behind the countdown tab.
-  useEffect(() => {
-    function openFromHash() {
-      const key = window.location.hash.replace("#", "") as ToolTab;
-      if (!TOOL_TABS.includes(key)) return;
-      setTool(key);
-      document.getElementById("tools")?.scrollIntoView({ block: "start" });
-    }
-    openFromHash();
-    // Also on hashchange: arriving from another page is a soft navigation, so the mount
-    // effect does not run again and `/#dates` would silently land on the default tab.
-    window.addEventListener("hashchange", openFromHash);
-    return () => window.removeEventListener("hashchange", openFromHash);
-  }, []);
   // One owner for the list: the tool edits it and the grid marks it, in the same render.
   function commitDates(next: Anniversary[]) {
     setDates(next);
@@ -119,6 +104,34 @@ export function CalendarApp({ initialNow, person, backgrounds, rates }: { initia
   }
   // The visitor's own row order. A hidden row keeps its slot (lib/layout moveTo) and comes back where it was.
   const layout = useHomeLayout((id: PanelId) => id === "month-names" ? preferences.avestan : id === "memorial" ? preferences.memorial : id === "prayer" ? preferences.religious : true);
+  // `/#dates` and friends open that tool directly. Without this the only way to link at a
+  // tool is to link at the page and describe where to click, which is how the personal
+  // dates ended up unreachable when they lived behind the countdown tab.
+  // The first pass waits for `layout.ready`: the stored order replaces <main> in the flush
+  // after mount, so scrolling earlier lands in the default tree and the row is elsewhere.
+  const layoutReady = layout.ready;
+  useEffect(() => {
+    function openFromHash() {
+      const id = window.location.hash.replace("#", "");
+      if (!id) return;
+      const key = id as ToolTab;
+      if (TOOL_TABS.includes(key)) {
+        setTool(key);
+        document.getElementById("tools")?.scrollIntoView({ block: "start", behavior: "instant" });
+      } else {
+        // The browser's own fragment scroll ran before the custom tree existed.
+        let target: Element | null = null;
+        try { target = document.getElementById(decodeURIComponent(id)); } catch { /* malformed escape */ }
+        // Instant, like the browser's own jump: the page sets smooth scrolling, which a link should not wait on.
+        target?.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    }
+    if (layoutReady) openFromHash();
+    // Also on hashchange: arriving from another page is a soft navigation, so the mount
+    // effect does not run again and `/#dates` would silently land on the default tab.
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, [layoutReady]);
   function openTool(tab: ToolTab) {
     setTool(tab);
     document.getElementById("tools")?.scrollIntoView({ behavior: "smooth", block: "start" });
