@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/lib/android-manifest.test.ts
-// Version: 0.2.0 — 2026-11-20
+// Version: 0.3.0 — 2026-12-11
 // Why: The Android app's zero-request promise is enforced by the system only
 //      while the manifest keeps it: no INTERNET, no network-state probes, no
 //      exact alarms, and no backup or device-transfer path for the WebView's
@@ -9,7 +9,7 @@
 //      ship silently. Comments are stripped first: the manifest's own header
 //      mentions INTERNET in prose.
 // Env / Deps: Vitest; reads mobile/android/app/app/src/main/AndroidManifest.xml
-//      and res/xml/data_extraction_rules.xml.
+//      res/xml/data_extraction_rules.xml and res/xml/file_paths.xml.
 // ============================================================================
 
 import { readFileSync } from 'node:fs';
@@ -82,4 +82,12 @@ describe('data_extraction_rules.xml', () => {
       expect(bodyOf(block)).not.toMatch(/<include\b/);
     });
   }
+});
+
+describe('file_paths.xml', () => {
+  it('declares only the exports cache folder, so a Capacitor re-sync cannot restore the template roots', () => {
+    const paths = stripComments(readFileSync(`${main}res/xml/file_paths.xml`, 'utf8'));
+    const entries = [...paths.matchAll(/<(?!\/|paths\b|\?)[a-z-]+\b[^>]*>/g)].map((m) => m[0].replace(/\s+/g, ' '));
+    expect(entries).toEqual(['<cache-path name="exports" path="exports/" />']);
+  });
 });
