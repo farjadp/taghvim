@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/lib/privacy-settings.test.ts
-// Version: 0.2.0 — 2026-12-11
+// Version: 0.2.1 — 2026-12-11
 // Why: Drift guard for «چه چیزی ذخیره می‌شود»: every taghvim-* localStorage key
 //      written in src/ must be named in the privacy sentence, or the claim is false.
 // Env / Deps: Reads src/ from disk; the about page source.
@@ -82,7 +82,7 @@ describe('privacy sentence names every stored setting', () => {
     expect(page).not.toContain('شش تنظیم');
     expect(PRIVACY_SETTINGS_TEXT).toContain('نام ماه‌ها');
     expect(`چند تنظیم، فقط در حافظهٔ مرورگر خودت و فقط روی همین دستگاه: ${PRIVACY_SETTINGS_TEXT}.`).toBe(
-      'چند تنظیم، فقط در حافظهٔ مرورگر خودت و فقط روی همین دستگاه: شهر اوقات شرعی، پوسته، رنگ، نقش کارت امروز، قلم، اندازهٔ قلم، ساعت شهرهای انتخابی، پس‌زمینهٔ تصویر روز، و اینکه کدام دسته از مناسبت‌ها و کدام نام ماه‌ها را می‌بینی.',
+      'چند تنظیم، فقط در حافظهٔ مرورگر خودت و فقط روی همین دستگاه: شهر اوقات شرعی، پوسته، رنگ، نقش کارت امروز، قلم، اندازهٔ قلم، ساعت شهرهای انتخابی، پس‌زمینهٔ تصویر روز، ترتیب بخش‌های صفحه، و اینکه کدام دسته از مناسبت‌ها و کدام نام ماه‌ها را می‌بینی.',
     );
   });
 });
