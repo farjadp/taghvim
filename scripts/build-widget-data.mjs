@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: scripts/build-widget-data.mjs
-// Version: 0.2.0 — 2026-10-12
+// Version: 0.2.0 — 2026-12-11
 // Why: Writes the two files the native apps are built on, from the web's own
 //      code so neither can disagree with the site:
 //        mobile/shared/widget-data.json    what eventsForDate says, per day

@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/lib/widget-data.ts
-// Version: 0.2.0 — 2026-10-12
+// Version: 0.2.0 — 2026-12-11
 // Why: The occasions a native widget shows, as data. A widget runs no JavaScript,
 //      so the Android and iPhone widgets cannot call eventsForDate. Instead of
 //      re-implementing the event tables twice in Kotlin and Swift — two copies

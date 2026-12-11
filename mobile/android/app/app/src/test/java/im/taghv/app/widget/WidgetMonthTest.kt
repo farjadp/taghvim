@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: mobile/android/app/app/src/test/java/im/taghv/app/widget/WidgetMonthTest.kt
-// Version: 0.2.0 — 2026-10-12
+// Version: 0.2.0 — 2026-12-11
 // Why: The month widget's grid, checked on the JVM against the site's own rules:
 //      Saturday first, padded to whole weeks, six rows only when the month needs
 //      them, Friday and holidays off, today marked once, and the occasion list

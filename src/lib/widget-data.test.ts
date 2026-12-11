@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/lib/widget-data.test.ts
-// Version: 0.2.0 — 2026-10-12
+// Version: 0.2.0 — 2026-12-11
 // Why: The widget shows what the site shows, or it is lying in two places. These
 //      hold the committed data files to the code that writes them and hold the
 //      widget's filter to eventsForDate on every day, for every set of groups.
