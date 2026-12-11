@@ -23,10 +23,10 @@ test.beforeEach(async ({ page }) => {
 async function open(page: Page, width: number, height: number, stored?: string, theme?: "dark") {
   await page.setViewportSize({ width, height });
   await page.goto("/");
-  await page.evaluate(([key, value, mode]) => {
-    if (value !== undefined) localStorage.setItem(key, value as string); else localStorage.removeItem(key as string);
-    if (mode) localStorage.setItem("taghvim-theme", mode as string);
-  }, [KEY, stored, theme]);
+  await page.evaluate(({ key, value, mode }) => {
+    if (value !== undefined) localStorage.setItem(key, value); else localStorage.removeItem(key);
+    if (mode) localStorage.setItem("taghvim-theme", mode);
+  }, { key: KEY, value: stored, mode: theme });
   await page.reload();
   await expect(page.locator("#calendar")).toBeVisible();
   // The record is read after hydration; wait for the page to have drawn what it said.

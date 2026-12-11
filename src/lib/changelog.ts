@@ -38,6 +38,16 @@ export const CHANGE_LABELS: Record<ChangeKind, string> = {
 // Newest first. Add a release here in the same commit that ships it.
 export const RELEASES: Release[] = [
   {
+    version: '0.9.54',
+    at: '2026-12-11T12:46:05-05:00',
+    status: 'ready',
+    title: 'ترتیب بخش‌های صفحه را خودت تعیین کن',
+    changes: [
+      { kind: 'added', text: 'در «تنظیمات نمایش» بخش «چیدمان صفحه» هست: هر بخش را با دکمهٔ بالا و پایین جابه‌جا کن و با «بازگشت به چیدمان پیش‌فرض» برگردان.' },
+      { kind: 'changed', text: 'در افزونه و برنامه‌ها، روی گوشی و آیپد تقویم ماه حالا بالای صفحه است و جای آن را هم می‌شود با امروز عوض کرد.' },
+    ],
+  },
+  {
     version: '0.9.53',
     at: '2026-12-11T11:50:44-05:00',
     status: 'live',
