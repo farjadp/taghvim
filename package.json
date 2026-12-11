@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "sync:javidnaman": "node scripts/sync-javidnaman.mjs",
     "check:live": "node scripts/check-live.mjs",
+    "check:android-permissions": "node scripts/check-android-permissions.mjs",
     "build:icons": "node scripts/build-icons.mjs",
     "build:og": "node scripts/build-og.mjs",
     "build:widget-data": "node scripts/build-widget-data.mjs",
