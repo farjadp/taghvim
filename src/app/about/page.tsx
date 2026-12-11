@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/app/about/page.tsx
-// Version: 0.9.20 — 2026-12-11
+// Version: 0.9.21 — 2026-12-11
 // Why: Static about page: what the app does, what it deliberately leaves out.
 // Env / Deps: Server component; shares SiteHeader/SiteFooter with the contact page.
 // ============================================================================
@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { breadcrumbStructuredData, pageMetadata } from "@/lib/seo";
 import { StructuredData } from "@/components/structured-data";
 import Link from "next/link";
+import { PRIVACY_SETTINGS_TEXT } from "@/lib/privacy-settings";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CalendarDays, ArrowLeftRight, Hourglass, MapPin, Globe, ShieldCheck, Flame, Palette, CalendarPlus, ArrowUpLeft } from "lucide-react";
@@ -128,12 +129,11 @@ export default function AboutPage() {
 
             <h3 className="pt-2 text-sm font-semibold text-ink">چه چیزی ذخیره می‌شود</h3>
             <p>
-              شش تنظیم، فقط در حافظهٔ مرورگر خودت و فقط روی همین دستگاه: شهر اوقات شرعی،
-              پوسته، قلم، اندازهٔ قلم، ساعت شهرهای انتخابی، و اینکه کدام دسته از مناسبت‌ها
-              را می‌بینی. هیچ‌کدام به سرور ما نمی‌رسد؛ ما اصلاً سروری برای نگه‌داشتنشان
+              چند تنظیم، فقط در حافظهٔ مرورگر خودت و فقط روی همین دستگاه:{" "}
+              {PRIVACY_SETTINGS_TEXT}. هیچ‌کدام به سرور ما نمی‌رسد؛ ما اصلاً سروری برای نگه‌داشتنشان
               نداریم. پاک کردن دادهٔ سایت در مرورگر، همه را برمی‌گرداند به حالت اول.
             </p>
-            {/* The seventh item is not a setting, and saying «تنظیمات» about it would be a
+            {/* The dates file is not a setting, and saying «تنظیمات» about it would be a
                 lie of category: it is content, and the content is people's names. */}
             <p>
               و یک چیز که تنظیم نیست: اگر در{" "}
