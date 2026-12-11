@@ -61,9 +61,9 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      # Only platform-tools: the action's default also asks for the legacy
-      # `tools` package, which cmdline-tools 16 no longer has, and the step
-      # fails (first seen on v0.9.40). Gradle fetches the platform it needs.
+      # platform-tools plus the build-tools whose aapt2 the permission check
+      # uses, and not the legacy `tools` package the action's default also asks
+      # for: cmdline-tools 16 no longer has it, and the step fails (first seen on v0.9.40). Gradle fetches the platform it needs.
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools build-tools;36.0.0
