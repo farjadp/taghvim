@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: mobile/ios/app/App/TaghvimWidgets/WidgetViews.swift
-// Version: 0.5.0 — 2026-12-11
+// Version: 0.5.1 — 2026-12-11
 // Why: The designs Farjad picked, drawn in SwiftUI: small B (weekday, the
 //      numeral, the month), wide B (since 9 Oct, the Android widget ported
 //      after «ویجت‌ها خیلی محدوده» on X: a forest block with the numeral and
@@ -17,7 +17,8 @@
 //      Those modes also drop the clay that marks a day off, so there the
 //      small and wide widgets print «تعطیل» on the weekday line (`offLine`),
 //      the word `WidgetDay.spoken` and the site's day label use (Farjad,
-//      11 Dec, option B). Full colour keeps the clay alone.
+//      11 Dec, option B), after a «،» as the spoken sentence has it — «·»
+//      beside Persian digits reads as «٠» (0.5.1). Full colour keeps the clay alone.
 // Env / Deps: SwiftUI, WidgetKit, TaghvimCore.
 // ============================================================================
 
@@ -65,9 +66,10 @@ private extension View {
 
 /// The weekday line, with «تعطیل» after it on a day off when the clay cannot show:
 /// Tinted and Clear keep only opacity, so a Friday would look like any other day.
-/// Same word as `WidgetDay.spoken`; the dot is the visual separator, as in the design.
+/// Same word and separator as `WidgetDay.spoken`: «جمعه ۱۴۰۵، تعطیل». Never «·» —
+/// beside Persian digits the middle dot reads as «٠», so the line said «۱۴۰۵ ٠ تعطیل».
 func offLine(_ text: String, _ day: WidgetDay, _ mode: WidgetRenderingMode) -> String {
-    day.off && mode != .fullColor ? "\(text) · تعطیل" : text
+    day.off && mode != .fullColor ? "\(text)، تعطیل" : text
 }
 
 // Small B — home screen.
