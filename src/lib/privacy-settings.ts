@@ -14,11 +14,11 @@ export const PRIVACY_SETTINGS: { key: string; phrase: string }[] = [
   { key: 'taghvim-city', phrase: 'شهر اوقات شرعی' },
   { key: 'taghvim-theme', phrase: 'پوسته' },
   { key: 'taghvim-accent', phrase: 'رنگ' },
-  { key: 'taghvim-motif', phrase: 'نقش بالای صفحه' },
+  { key: 'taghvim-motif', phrase: 'نقش کارت امروز' },
   { key: 'taghvim-font', phrase: 'قلم' },
   { key: 'taghvim-size', phrase: 'اندازهٔ قلم' },
   { key: 'taghvim-clocks', phrase: 'ساعت شهرهای انتخابی' },
-  { key: 'taghvim-card', phrase: 'پس‌زمینهٔ کارت روز' },
+  { key: 'taghvim-card', phrase: 'پس‌زمینهٔ تصویر روز' },
   { key: 'taghvim-view', phrase: 'و اینکه کدام دسته از مناسبت‌ها و کدام نام ماه‌ها را می‌بینی' },
 ];
 
