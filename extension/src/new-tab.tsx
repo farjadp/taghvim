@@ -1,10 +1,13 @@
 // ============================================================================
 // Source: extension/src/new-tab.tsx
-// Version: 0.9.42 — 2026-11-20
+// Version: 0.9.54 — 2026-12-11
 // Why: The new-tab shell: today, the month grid and the day's occasions on
 //      one screen. Every panel is the site's own component imported from
 //      ../../src; only this arrangement is the extension's. The clock,
 //      midnight rollover and month state mirror components/calendar-app.
+//      Below lg the month comes first (the site's phone rule, which also covers an
+//      iPad in portrait); the gear menu lets a person swap today and the month,
+//      stored per origin as taghvim-layout. The tools box stays last by design.
 // Env / Deps: localStorage of the extension's own origin. The site's saved
 //      settings do not carry over — a chrome-extension:// page cannot read
 //      taghv.im's storage — so the same keys start from the same defaults.
@@ -23,6 +26,8 @@ import { SettingsMenu } from "@/components/settings-menu";
 import { MonthNamesProvider } from "@/components/month-names-context";
 import { TodayHero } from "@/components/today-panel";
 import { DEFAULT_CARD_STYLE } from "@/lib/card-style";
+import { useHomeLayout } from "@/components/layout-editor";
+import { SHELL_PROFILE } from "@/lib/layout";
 
 // The app is the same bundle as the extension; only its wording about where the list lives differs.
 const datesCopy = datesCopyFor(__APP_TARGET__ ? "app" : "chrome");
@@ -40,6 +45,9 @@ export function NewTab() {
   const [datesReady, setDatesReady] = useState(false);
   const followingToday = useRef(true);
   const initialNow = useRef(new Date().toISOString());
+  // Only today and the month swap here; no row is ever hidden.
+  const layout = useHomeLayout(() => true, SHELL_PROFILE);
+  const monthFirst = layout.custom && layout.working[0] === "month";
 
   // syncWidgets is a no-op outside the Android app; inside it, the widgets get the
   // stored view once at start, in case it changed while they were not listening.
@@ -96,6 +104,24 @@ export function NewTab() {
     setView({ ...shiftMonth(view.year, view.month, delta), day: 1 });
   }
 
+  const calendar = (
+    <CalendarPanel
+          marked={dates.length > 0 ? (date) => datesOn(dates, date)[0]?.category : undefined}
+          year={view.year}
+          month={view.month}
+          today={now}
+          selected={selected}
+          groups={preferences}
+          memorial={false}
+          showMemorialSwitch={false}
+          onToggleView={toggleView}
+          onSelect={select}
+          onNavigate={navigate}
+          onToday={today}
+          onJump={(year, month) => { followingToday.current = false; setView({ year, month, day: 1 }); }}
+        />
+  );
+
   return (
     <MonthNamesProvider avestan={preferences.avestan}>
     {/* Two blocks. The first is pinned to the viewport and composes exactly what the
@@ -125,7 +151,7 @@ export function NewTab() {
               taghv.im
               <ArrowUpLeft size={12} className="opacity-60" />
             </a>
-            <SettingsMenu months={{ avestan: preferences.avestan, onChange: () => toggleView("avestan") }} />
+            <SettingsMenu months={{ avestan: preferences.avestan, onChange: () => toggleView("avestan") }} layout={layout} />
           </nav>
         </div>
       </header>
@@ -133,7 +159,11 @@ export function NewTab() {
       {/* Right column (first in RTL): today and the day's occasions; left: the month.
           `min-h-0` lets the events list scroll inside its column instead of
           pushing the whole tab past the fold. */}
-      <main id="main" className="mx-auto grid w-full lg:min-h-0 max-w-[1400px] flex-1 gap-5 p-5 lg:grid-cols-[1fr_1.5fr]">
+      {/* Below lg the month comes first unless the person has chosen an order: the grid sat at
+          1244px on an iPad in portrait, below a hero and a list nobody opened the tab for.
+          From lg the columns follow the order, so the wider one is always the month's. */}
+      <main id="main" className={`mx-auto grid w-full lg:min-h-0 max-w-[1400px] flex-1 gap-5 p-5 ${monthFirst ? "lg:grid-cols-[1.5fr_1fr]" : "lg:grid-cols-[1fr_1.5fr]"} ${layout.custom ? "" : "max-lg:[&>#calendar]:order-first"}`}>
+        {monthFirst && calendar}
         <div className="flex flex-col gap-5 lg:min-h-0">
           {/* The extension ships no photographs — they live in the site's public folder and
               fetching one would break the zero-request rule — so its card is the plain
@@ -143,21 +173,7 @@ export function NewTab() {
             <EventsPanel year={view.year} month={view.month} selected={selected} groups={preferences} onSelect={select} />
           </div>
         </div>
-        <CalendarPanel
-          marked={dates.length > 0 ? (date) => datesOn(dates, date)[0]?.category : undefined}
-          year={view.year}
-          month={view.month}
-          today={now}
-          selected={selected}
-          groups={preferences}
-          memorial={false}
-          showMemorialSwitch={false}
-          onToggleView={toggleView}
-          onSelect={select}
-          onNavigate={navigate}
-          onToday={today}
-          onJump={(year, month) => { followingToday.current = false; setView({ year, month, day: 1 }); }}
-        />
+        {!monthFirst && calendar}
       </main>
       </div>
       {/* The same tools box the site carries: nothing here touches a network, and the
