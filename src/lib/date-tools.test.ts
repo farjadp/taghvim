@@ -1,13 +1,13 @@
 // ============================================================================
 // Source: src/lib/date-tools.test.ts
-// Version: 0.3.0 — 2026-10-09
+// Version: 0.3.1 — 2026-12-11
 // Why: Unit tests for digit parsing, elapsed-age calculation and reading a
 //      date written in words.
 // Env / Deps: Vitest.
 // ============================================================================
 
 import { describe, expect, it } from "vitest";
-import { elapsedAge, parseDateText, parseNumericInput } from "./date-tools";
+import { elapsedAge, parseDateText, parseNumericInput, stripInvisible } from "./date-tools";
 import { dayKey, fromCalendar, MONTHS } from "./calendar";
 
 const date = (year: number, month: number, day: number) => fromCalendar({ year, month, day });
@@ -109,5 +109,13 @@ describe("date written in words", () => {
     }
     // 1404 is not a leap year; 1403 is
     expect(parseDateText("۳۰ اسفند ۱۴۰۳", now)?.ok).toBe(true);
+  });
+});
+
+describe("stripInvisible", () => {
+  it("removes direction marks, ZWNJ and BOM and keeps the visible text", () => {
+    expect(stripInvisible("\u200F۲۵\u200E")).toBe("۲۵");
+    expect(stripInvisible("\u202A\u2066\u200C\uFEFF")).toBe("");
+    expect(parseNumericInput("\u200F۱۴۰۵\u200E")).toBe(1405);
   });
 });

@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/lib/dates.test.ts
-// Version: 0.3.2 — 2026-11-20
+// Version: 0.3.3 — 2026-12-11
 // Why: Unit tests for the personal dates: storage guards, validation, the
 //      30 Esfand leap case, ordering, the three rhythms, the migration of rows
 //      written before categories existed, and the .ics export's line rules.
@@ -334,6 +334,19 @@ describe('issue #4: a one-time date typed in Persian digits', () => {
       entry({ id: 'yearly' }),
     ];
     expect(pastDates(list, now).map((item) => item.entry.id)).toEqual(['recent', 'old']);
+  });
+
+  it('a one-off on today is upcoming with days 0, never past', () => {
+    const list = [entry({ id: 'today', category: 'work', repeat: 'once', month: 9, day: 20, year: 1405 })];
+    expect(upcomingDates(list, now).map((item) => [item.entry.id, item.days])).toEqual([['today', 0]]);
+    expect(pastDates(list, now)).toEqual([]);
+  });
+
+  it('30 Esfand of a leap year stays 30 Esfand in pastDates; in a common year it clamps to 29', () => {
+    const leap = pastDates([entry({ id: 'leap', category: 'work', repeat: 'once', month: 12, day: 30, year: 1403 })], now);
+    expect(toCalendar(leap[0].date)).toMatchObject({ year: 1403, month: 12, day: 30 });
+    const common = pastDates([entry({ id: 'common', category: 'work', repeat: 'once', month: 12, day: 30, year: 1404 })], now);
+    expect(toCalendar(common[0].date)).toMatchObject({ year: 1404, month: 12, day: 29 });
   });
 
   it('an empty year on a one-off is refused with the year message', () => {

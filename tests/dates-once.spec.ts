@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: tests/dates-once.spec.ts
-// Version: 0.1.0 — 2026-12-11
+// Version: 0.2.0 — 2026-12-11
 // Why: Issue #4 — a «یک‌بار» date seemed not to be added: the form cleared and no row
 //      appeared, because a past one-time date was saved but never listed. These tests
 //      pin the visible confirmation, the past list and the error messages.
@@ -35,14 +35,14 @@ test("a future one-time date typed in Persian digits is listed and announced", a
 });
 
 test("a past one-time date stays visible, marked «گذشته», and can be deleted", async ({ page }) => {
-  const tools = await fill(page, "جلسه گذشته", "۷", "2", "۱۴۰۵");
-  const row = tools.getByRole("listitem").filter({ hasText: "جلسه گذشته" });
+  const tools = await fill(page, "جلسه اردیبهشت", "۷", "2", "۱۴۰۵");
+  const row = tools.getByRole("listitem").filter({ hasText: "جلسه اردیبهشت" });
   await expect(row).toBeVisible();
-  await expect(row).toContainText("گذشته");
+  await expect(row.getByText("گذشته", { exact: true })).toBeVisible();
   await expect(tools.getByRole("status")).toContainText("گذشته است و پایین فهرست آمده");
   expect(await page.evaluate(() => JSON.parse(window.localStorage.getItem("taghvim-dates") ?? "[]"))).toHaveLength(1);
-  await row.getByRole("button", { name: "حذف جلسه گذشته" }).click();
-  await expect(tools.getByText("جلسه گذشته")).toHaveCount(0);
+  await row.getByRole("button", { name: "حذف جلسه اردیبهشت" }).click();
+  await expect(tools.getByText("جلسه اردیبهشت")).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(window.localStorage.getItem("taghvim-dates") ?? "[]"))).toHaveLength(0);
 });
 
@@ -66,4 +66,11 @@ test("an empty year is refused in an alert and the form keeps its contents", asy
 test("direction marks around the digits do not stop a date being added", async ({ page }) => {
   const tools = await fill(page, "با نشانه", "‏۲۵‎", "11", "‏۱۴۰۵");
   await expect(tools.getByRole("listitem").filter({ hasText: "با نشانه" })).toBeVisible();
+});
+
+test("a year field holding only invisible marks gets the once-needs-year message", async ({ page }) => {
+  const tools = await fill(page, "فقط نشانه", "۷", "2", "‏‎");
+  await expect(tools.getByRole("alert")).toContainText("سال");
+  await expect(tools.getByRole("alert")).not.toContainText("عدد معتبر");
+  expect(await page.evaluate(() => window.localStorage.getItem("taghvim-dates"))).toBeNull();
 });

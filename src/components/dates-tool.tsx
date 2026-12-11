@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/components/dates-tool.tsx
-// Version: 0.7.0 — 2026-12-11
+// Version: 0.8.0 — 2026-12-11
 // Why: The visitor's own dates: add under one of fourteen categories and one of
 //      three rhythms, list by nearness, remove, and export as an .ics.
 // Env / Deps: lib/dates owns the arithmetic, lib/date-tools parses the fields so
@@ -16,7 +16,7 @@ import { ArrowLeft, CalendarPlus, Download, Info, Trash2 } from "lucide-react";
 import { fa, formatDate } from "@/lib/calendar";
 import { useMonthNames } from "./month-names-context";
 import { exportFallback, exportFileNatively, isNativePlatform } from "@/lib/native-export";
-import { parseNumericInput } from "@/lib/date-tools";
+import { parseNumericInput, stripInvisible } from "@/lib/date-tools";
 import {
   addDate, buildDatesFile, DATES_NOTICE, MAX_TITLE, removeDate,
   pastDates, upcomingDates, type Anniversary, type UpcomingDate,
@@ -27,9 +27,10 @@ import {
 } from "@/lib/date-categories";
 import { CategoryIcon, categoryStyle } from "./date-category-icon";
 
-// Room for the invisible direction marks an Android keyboard puts around a number: with
-// maxLength 2 and 4 they used up the allowance and a typed «۲۵» arrived as «۲». The parser
-// strips them and the range check still refuses a long number.
+// Room for invisible direction marks around a number. Hypothesis, not confirmed: some
+// keyboards may add them, and with maxLength 2 and 4 they would use up the allowance and a
+// typed «۲۵» would arrive as «۲». The parser strips them and the range check still refuses
+// a long number.
 const NUMBER_MAX = 8;
 
 const EMPTY = {
@@ -88,6 +89,14 @@ export function DatesTool({ now, dates, ready, onChange, notice = DATES_NOTICE, 
   const [added, setAdded] = useState("");
   const commit = onChange;
 
+  // One path for every refusal: clears the success line and bumps the counter so the same
+  // message shown twice is a new element and is spoken twice.
+  function fail(message: string) {
+    setAdded("");
+    setError(message);
+    setErrorCount((count) => count + 1);
+  }
+
   function submit(event: React.FormEvent) {
     event.preventDefault();
     try {
@@ -101,7 +110,7 @@ export function DatesTool({ now, dates, ready, onChange, notice = DATES_NOTICE, 
         // A monthly thing has no month and no year: it happens on a day, every month.
         month: monthly ? null : parseNumericInput(draft.month),
         day: parseNumericInput(draft.day),
-        year: monthly || draft.year.trim() === "" ? null : parseNumericInput(draft.year),
+        year: monthly || stripInvisible(draft.year).trim() === "" ? null : parseNumericInput(draft.year),
       });
       commit(next);
       // The title is left out on purpose: the row beside carries it, and saying it twice
@@ -112,9 +121,7 @@ export function DatesTool({ now, dates, ready, onChange, notice = DATES_NOTICE, 
       setDraft({ ...EMPTY, category: draft.category, repeat: draft.repeat });
       setError("");
     } catch (thrown) {
-      setAdded("");
-      setError(thrown instanceof RangeError ? thrown.message : "ذخیره نشد.");
-      setErrorCount((count) => count + 1);
+      fail(thrown instanceof RangeError ? thrown.message : "ذخیره نشد.");
     }
   }
 
@@ -132,9 +139,9 @@ export function DatesTool({ now, dates, ready, onChange, notice = DATES_NOTICE, 
     try {
       const outcome = exportFallback(await exportFileNatively({ fileName: "taghvim-dates.ics", mimeType: "text/calendar", content }), isNativePlatform());
       if (outcome === "done") return;
-      if (outcome === "fail") { setError("فرستادن فایل در این نسخهٔ برنامه ممکن نشد."); return; }
+      if (outcome === "fail") { fail("فرستادن فایل در این نسخهٔ برنامه ممکن نشد."); return; }
     } catch {
-      setError("فایل ساخته نشد.");
+      fail("فایل ساخته نشد.");
       return;
     }
     const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
