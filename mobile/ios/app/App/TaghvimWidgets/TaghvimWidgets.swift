@@ -1,9 +1,10 @@
 // ============================================================================
 // Source: mobile/ios/app/App/TaghvimWidgets/TaghvimWidgets.swift
-// Version: 0.2.0 — 2026-10-09
+// Version: 0.3.0 — 2026-12-11
 // Why: The iPhone widgets, as picked on 10 Sep: small B and wide B on the home
 //      screen (wide since 9 Oct, matching Android) and C on the lock screen
-//      (rectangular, plus the one-line inline form).
+//      (rectangular, plus the one-line inline form). The month widget
+//      (MonthView.swift, 11 Dec) is registered here too.
 //      The timeline carries one entry now and one a second past each of the
 //      next seven Tehran midnights — WidgetKit's documented way for a widget
 //      whose reload points are known — then asks for a new one. The day is the
@@ -110,6 +111,7 @@ struct TaghvimWidgets: WidgetBundle {
     var body: some Widget {
         SmallWidget()
         MediumWidget()
+        MonthWidget()
         LockWidget()
     }
 }

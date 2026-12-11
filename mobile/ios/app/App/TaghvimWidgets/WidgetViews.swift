@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: mobile/ios/app/App/TaghvimWidgets/WidgetViews.swift
-// Version: 0.5.1 — 2026-12-11
+// Version: 0.5.2 — 2026-12-11
 // Why: The designs Farjad picked, drawn in SwiftUI: small B (weekday, the
 //      numeral, the month), wide B (since 9 Oct, the Android widget ported
 //      after «ویجت‌ها خیلی محدوده» on X: a forest block with the numeral and
@@ -19,6 +19,7 @@
 //      the word `WidgetDay.spoken` and the site's day label use (Farjad,
 //      11 Dec, option B), after a «،» as the spoken sentence has it — «·»
 //      beside Persian digits reads as «٠» (0.5.1). Full colour keeps the clay alone.
+//      Palette and the View helpers are shared with MonthView.swift (0.5.2).
 // Env / Deps: SwiftUI, WidgetKit, TaghvimCore.
 // ============================================================================
 
@@ -44,7 +45,7 @@ enum Palette {
     static let paper = token(0xf7f8f4, 0x121a16)   // --color-paper: text on the block
 }
 
-private extension View {
+extension View {
     /// One VoiceOver element for the whole widget, reading the day's sentence.
     @ViewBuilder func spoken(_ day: WidgetDay?) -> some View {
         if let day {
