@@ -1,6 +1,6 @@
 # ============================================================================
 # Source: .github/workflows/release.yml
-# Version: 0.2.1 — 2026-10-01
+# Version: 0.3.0 — 2026-12-11
 # Why: Every published file is built here, from the tagged commit, where anyone
 #      can read how it was made — not on Farjad's Mac. Asked for publicly on
 #      11 Sep: a local build cannot be tied to the source it claims to come from.
@@ -13,6 +13,10 @@
 #      scripts/sign-release-aab.mjs signs it with the upload key the same way.
 #      A `v<package.json version>` tag (or `v<version>-<suffix>` for a test)
 #      starts it; it only ever creates a DRAFT release.
+#      Since 0.3.0 the APK and the AAB's base manifest are held to the
+#      permission allow-list in scripts/check-android-permissions.mjs before
+#      anything is collected: aapt2 from build-tools 36.0.0, bundletool 1.18.3
+#      fetched from Google's GitHub release and pinned by SHA-256.
 # ============================================================================
 
 name: Release
@@ -62,7 +66,7 @@ jobs:
       # fails (first seen on v0.9.40). Gradle fetches the platform it needs.
       - uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools
+          packages: platform-tools build-tools;36.0.0
 
       # Android only: the iOS project is not built here.
       - name: Android — web bundle
@@ -71,6 +75,18 @@ jobs:
       - name: Android — APK and Play bundle, unsigned
         working-directory: mobile/android/app
         run: ./gradlew assembleRelease bundleRelease --no-daemon
+
+      # A permission no one wrote (a library's merged manifest) fails the
+      # release here, before anything is attested. INTERNET is forbidden.
+      - name: Android — permissions match the allow-list
+        env:
+          BUNDLETOOL_JAR: ${{ runner.temp }}/bundletool.jar
+        run: |
+          curl -fsSL -o "$BUNDLETOOL_JAR" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $BUNDLETOOL_JAR" | sha256sum -c -
+          AAPT2="$ANDROID_HOME/build-tools/36.0.0/aapt2" node scripts/check-android-permissions.mjs \
+            mobile/android/app/app/build/outputs/apk/release/app-release-unsigned.apk \
+            mobile/android/app/app/build/outputs/bundle/release/app-release.aab
 
       - name: Collect the release files
         run: |
