@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/lib/downloads.test.ts
-// Version: 0.2.1 — 2026-11-18
+// Version: 0.3.0 — 2026-12-11
 // Why: The apps panel must not offer a download that does not exist, and the
 //      day it does, it must carry the certificate that lets anyone check the
 //      file. Both states are built by appsPanel, so both are tested here
@@ -50,7 +50,20 @@ describe('apps panel', () => {
     const ios = panel.platforms.find((p) => p.id === 'ios')!;
     expect(ios.status).toBe('ready');
     expect(ios.action).toEqual({ label: 'دریافت از App Store', href: store, external: true });
-    expect(ios.points.join(' ')).toContain('صفحهٔ قفل');
+    const points = ios.points.join(' ');
+    // 1.1 (released 21 Nov 2026): iPad, the wide widget, the share sheet and
+    // the screen-reader sentences. The card names iPad because the build runs there.
+    expect(ios.name).toBe('آیفون و آیپد');
+    expect(points).toContain('صفحهٔ قفل');
+    expect(points).toContain('پهن');
+    expect(points).toContain('آیپد');
+    expect(points).toContain('اشتراک‌گذاری');
+    expect(points).toContain('VoiceOver');
+    expect(points).toContain('iOS ۱۵');
+    expect(points).toContain('بدون حساب کاربری');
+    // Backup exclusion is unverified on a real device: never claimed.
+    expect(points).not.toContain('پشتیبان');
+    expect(points).not.toContain('iCloud');
     expect(panel.summary).toContain('هر دو برنامه آماده است');
     // Nothing is pending, so nothing claims a date or a «not yet».
     expect(panel.timing).toBeNull();
