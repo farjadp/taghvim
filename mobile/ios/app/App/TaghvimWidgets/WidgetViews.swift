@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: mobile/ios/app/App/TaghvimWidgets/WidgetViews.swift
-// Version: 0.4.0 — 2026-12-11
+// Version: 0.5.0 — 2026-12-11
 // Why: The designs Farjad picked, drawn in SwiftUI: small B (weekday, the
 //      numeral, the month), wide B (since 9 Oct, the Android widget ported
 //      after «ویجت‌ها خیلی محدوده» on X: a forest block with the numeral and
@@ -14,6 +14,10 @@
 //      Tinted and Clear home screens (`.accented`) draw every pixel in one
 //      colour by its opacity alone, so the wide block is drawn faint there:
 //      solid, it became a slab the same colour as the numeral on it.
+//      Those modes also drop the clay that marks a day off, so there the
+//      small and wide widgets print «تعطیل» on the weekday line (`offLine`),
+//      the word `WidgetDay.spoken` and the site's day label use (Farjad,
+//      11 Dec, option B). Full colour keeps the clay alone.
 // Env / Deps: SwiftUI, WidgetKit, TaghvimCore.
 // ============================================================================
 
@@ -59,15 +63,24 @@ private extension View {
     }
 }
 
+/// The weekday line, with «تعطیل» after it on a day off when the clay cannot show:
+/// Tinted and Clear keep only opacity, so a Friday would look like any other day.
+/// Same word as `WidgetDay.spoken`; the dot is the visual separator, as in the design.
+func offLine(_ text: String, _ day: WidgetDay, _ mode: WidgetRenderingMode) -> String {
+    day.off && mode != .fullColor ? "\(text) · تعطیل" : text
+}
+
 // Small B — home screen.
 struct SmallView: View {
+    @Environment(\.widgetRenderingMode) private var mode
     let day: WidgetDay?
 
     var body: some View {
         Group {
             if let day {
                 VStack(spacing: 2) {
-                    Text(day.weekday).font(.system(size: 14)).foregroundStyle(Palette.muted)
+                    Text(offLine(day.weekday, day, mode)).font(.system(size: 14)).foregroundStyle(Palette.muted)
+                        .minimumScaleFactor(0.8)
                     Text(fa(day.day))
                         .font(.system(size: 60, weight: .heavy))
                         .foregroundStyle(day.off ? Palette.clay : Palette.forest)
@@ -111,7 +124,7 @@ struct MediumView: View {
                     // no numeral; at a quarter opacity it stays a panel and the numeral reads.
                     .background((day.off ? Palette.clay : Palette.forest).opacity(mode == .fullColor ? 1 : 0.25))
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(day.weekday) \(fa(day.year))")
+                        Text(offLine("\(day.weekday) \(fa(day.year))", day, mode))
                             .font(.system(size: 18, weight: .bold))
                             .foregroundStyle(Palette.ink)
                             .lineLimit(1)
