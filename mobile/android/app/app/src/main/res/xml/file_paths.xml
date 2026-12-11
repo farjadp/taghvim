@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Source: mobile/android/app/app/src/main/res/xml/file_paths.xml
-  Version: 0.3.0 — 2026-11-20
+  Version: 0.4.0 — 2026-12-11
   Why: What the app's FileProvider (${applicationId}.fileprovider) may hand to
        another app, and only through a per-intent read grant — the provider is
        not exported. `exports` is the one folder FileExportPlugin writes to: the
-       .ics of «تاریخ‌های من» and the day card (cacheDir/exports/). The first two entries are
-       Capacitor's template, kept as they were.
+       .ics of «تاریخ‌های من» and the day card (cacheDir/exports/). Since 0.4.0 it is
+       the only entry: Capacitor's template roots (`external-path .` and
+       `cache-path .`) were removed, because nothing used them and they let
+       the provider name any file on external storage or in the cache.
   Env / Deps: Named by the FileProvider's meta-data in AndroidManifest.xml;
        ExportFiles.DIR must equal the `exports` path.
 -->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <external-path name="my_images" path="." />
-    <cache-path name="my_cache_images" path="." />
     <cache-path name="exports" path="exports/" />
 </paths>
