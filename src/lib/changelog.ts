@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/lib/changelog.ts
-// Version: 0.11.27 — 2026-12-11
+// Version: 0.11.28 — 2026-12-11
 // Why: The release history and the shortlist of what is being considered next,
 //      as data. Rendered by /changelog; nothing else reads it.
 //      WRITTEN FOR VISITORS, NOT FOR US. Work that changes nothing a visitor can
@@ -43,7 +43,7 @@ export const RELEASES: Release[] = [
     status: 'ready',
     title: 'تاریخ‌های یک‌باره گذشته دیگر گم نمی‌شوند',
     changes: [
-      { kind: 'fixed', text: 'روی گوشی و تبلت، ردیف آخر شهرها در فهرست ساعت دوم زیر کارت پایینی می‌رفت و زدنی نبود.' },
+      { kind: 'fixed', text: 'روی گوشی و تبلت، ردیف آخر فهرست شهرها در «ساعت شهرهای دیگر» زیر کارت «امروز در تقویم‌های دیگر» می‌رفت و زدنی نبود.' },
       { kind: 'fixed', text: 'تاریخ «یک‌بارِ» گذشته در «تاریخ‌های من» ذخیره می‌شد ولی دیده نمی‌شد. حالا با نشانهٔ «گذشته» زیر بقیه می‌آید و پاک‌شدنی است.' },
       { kind: 'fixed', text: 'افزودن یک تاریخ حالا با پیام تأیید می‌شود و صفحه‌خوان آن را می‌خواند؛ اگر همان خطا دوباره پیش بیاید، دوباره خوانده می‌شود.' },
       { kind: 'fixed', text: 'عددهایی که نشانه‌های نامرئی جهت همراهشان باشد هم پذیرفته می‌شوند، و خانهٔ روز و سال دیگر عددها را کوتاه نمی‌کند.' },
