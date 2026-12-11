@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/components/calendar-app.tsx
-// Version: 0.9.28 — 2026-10-09
+// Version: 0.9.54 — 2026-12-11
 // Why: Client shell that owns app state: live Tehran clock, selected day,
 //      visible month, active tool tab and independent event/panel visibility.
 //      Two skip links: the main content, and the month grid itself, which sits
@@ -10,7 +10,7 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { ArrowLeftRight, CalendarDays, Hourglass, MapPin } from "lucide-react";
 import { dayKey, shiftMonth, toCalendar } from "@/lib/calendar";
@@ -30,6 +30,8 @@ import { SettingsMenu } from "./settings-menu";
 import { MonthNamesProvider } from "./month-names-context";
 import { MonthNamesPanel } from "./month-names-panel";
 import { SiteFooter } from "./site-footer";
+import { useHomeLayout } from "./layout-editor";
+import type { PanelId } from "@/lib/layout";
 
 function BrandMark() {
   return <Image src="/icon.svg" width={40} height={40} alt="" unoptimized className="size-10 shrink-0" />;
@@ -115,10 +117,30 @@ export function CalendarApp({ initialNow, person, backgrounds, rates }: { initia
     const next = shiftMonth(view.year, view.month, delta);
     setView({ ...next, day: 1 });
   }
+  // The visitor's own row order. A hidden row keeps its slot (lib/layout moveTo) and comes back where it was.
+  const layout = useHomeLayout((id: PanelId) => id === "month-names" ? preferences.avestan : id === "memorial" ? preferences.memorial : id === "prayer" ? preferences.religious : true);
   function openTool(tab: ToolTab) {
     setTool(tab);
     document.getElementById("tools")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+
+  // The same rows as the default markup below, for a visitor who has moved something. With no
+  // stored order the original markup places them, box for box as before, so a visitor who
+  // never opens the list gets exactly the page that was there.
+  const calendar = <CalendarPanel year={view.year} month={view.month} today={now} selected={selected} groups={preferences} memorial={preferences.memorial} onToggleView={toggleView} onSelect={select} onNavigate={navigate} onToday={today} onJump={(year, month) => { followingToday.current = false; setView({ year, month, day: 1 }); }} marked={dates.length > 0 ? (date) => datesOn(dates, date)[0]?.category : undefined} />;
+  const events = <EventsPanel year={view.year} month={view.month} selected={selected} groups={preferences} onSelect={select} />;
+  const toolsPanel = <ToolsPanel now={now} tab={tool} onTabChange={setTool} groups={preferences} dates={dates} datesReady={datesReady} onDatesChange={commitDates} rates={rates ? <RatesTool snapshot={rates} now={now} /> : undefined} />;
+  const rows: Record<PanelId, ReactNode> = {
+    today: <TodayPanel now={now} initialNow={initialNow} groups={preferences} cardStyle={cardStyle} backgrounds={backgrounds} />,
+    month: <div className="grid items-stretch gap-5 lg:grid-cols-[1.7fr_1fr]">
+      {calendar}
+      {events}
+    </div>,
+    tools: toolsPanel,
+    "month-names": <MonthNamesPanel />,
+    memorial: <MemorialPanel person={person} />,
+    prayer: <PrayerPanel now={now} />,
+  };
 
   return (
     <MonthNamesProvider avestan={preferences.avestan}>
@@ -134,7 +156,7 @@ export function CalendarApp({ initialNow, person, backgrounds, rates }: { initia
             {preferences.religious && <a href="#prayer" className="flex shrink-0 items-center gap-1.5 text-muted hover:text-forest"><MapPin size={16} />اوقات شرعی</a>}
           </nav>
           <SettingsMenu card={{ style: cardStyle, backgrounds, onChange: chooseCard }}
-            months={{ avestan: preferences.avestan, onChange: () => toggleView("avestan") }} />
+            months={{ avestan: preferences.avestan, onChange: () => toggleView("avestan") }} layout={layout} />
         </div>
       </header>
       {/* On phones the month grid comes first and the hero follows it: measured in
@@ -146,19 +168,27 @@ export function CalendarApp({ initialNow, person, backgrounds, rates }: { initia
           the tools, memorial and prayer panels take no className, so they keep
           the default order 0 — any positive number here would have put them
           above everything instead. */}
-      <main id="main" className="mx-auto flex max-w-[1240px] flex-col px-4 pt-8 pb-10 sm:px-8 sm:pt-10 lg:block">
-        <TodayPanel now={now} initialNow={initialNow} groups={preferences} cardStyle={cardStyle} backgrounds={backgrounds} className="max-lg:mt-7" />
-        <div className="order-first mt-7 grid items-stretch gap-5 max-lg:mt-0 lg:grid-cols-[1.7fr_1fr]">
-          <CalendarPanel year={view.year} month={view.month} today={now} selected={selected} groups={preferences} memorial={preferences.memorial} onToggleView={toggleView} onSelect={select} onNavigate={navigate} onToday={today} onJump={(year, month) => { followingToday.current = false; setView({ year, month, day: 1 }); }} marked={dates.length > 0 ? (date) => datesOn(dates, date)[0]?.category : undefined} />
-          <EventsPanel year={view.year} month={view.month} selected={selected} groups={preferences} onSelect={select} />
-        </div>
-        <ToolsPanel now={now} tab={tool} onTabChange={setTool} groups={preferences} dates={dates} datesReady={datesReady} onDatesChange={commitDates} rates={rates ? <RatesTool snapshot={rates} now={now} /> : undefined} />
-        {/* The older month names rename two months; this panel says which two and why. */}
-        {preferences.avestan && <MonthNamesPanel />}
-        {/* Memorial visibility is independent; religious occasions also control prayer times. */}
-        {preferences.memorial && <MemorialPanel person={person} />}
-        {preferences.religious && <PrayerPanel now={now} />}
-      </main>
+      {layout.custom ? (
+        // One explicit order at every width. The panels carry their own mt-7, which `*:mt-0`
+        // cancels, and the gap spaces the rows instead.
+        <main id="main" data-layout="custom" className="mx-auto flex max-w-[1240px] flex-col gap-7 px-4 pt-8 pb-10 sm:px-8 sm:pt-10">
+          {layout.shown.map((id) => <div key={id} data-row={id} className="*:mt-0">{rows[id]}</div>)}
+        </main>
+      ) : (
+        <main id="main" data-layout="default" className="mx-auto flex max-w-[1240px] flex-col px-4 pt-8 pb-10 sm:px-8 sm:pt-10 lg:block">
+          <TodayPanel now={now} initialNow={initialNow} groups={preferences} cardStyle={cardStyle} backgrounds={backgrounds} className="max-lg:mt-7" />
+          <div className="order-first mt-7 grid items-stretch gap-5 max-lg:mt-0 lg:grid-cols-[1.7fr_1fr]">
+            {calendar}
+            {events}
+          </div>
+          {toolsPanel}
+          {/* The older month names rename two months; this panel says which two and why. */}
+          {preferences.avestan && <MonthNamesPanel />}
+          {/* Memorial visibility is independent; religious occasions also control prayer times. */}
+          {preferences.memorial && <MemorialPanel person={person} />}
+          {preferences.religious && <PrayerPanel now={now} />}
+        </main>
+      )}
       <SiteFooter />
     </MonthNamesProvider>
   );

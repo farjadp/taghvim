@@ -1,8 +1,8 @@
 // ============================================================================
 // Source: src/components/settings-menu.tsx
-// Version: 0.9.38 — 2026-09-11
-// Why: Gear button + popover for theme, accent colour, hero motif, font size, font family, the month names
-//      and the day card's background. Applies the choice immediately and remembers it.
+// Version: 0.9.54 — 2026-12-11
+// Why: Gear button + popover for the page's row order (first, above how text looks), theme, accent colour,
+//      hero motif, font size, font family, the month names and the day card's background. Applies the choice immediately and remembers it.
 // Env / Deps: lib/preferences and lib/card-style. Lives in both headers, and in
 //      the extension's — so NO next/* imports here, ever. The card section only
 //      appears where a `card` prop is passed: secondary pages draw no card and
@@ -16,6 +16,7 @@ import { Settings2 } from "lucide-react";
 import { ACCENTS, DEFAULT_PREFERENCES, FONTS, MOTIFS, PREFERENCE_KEYS, SIZES, THEMES, applyPreferences, parsePreferences, type Accent, type Preferences } from "@/lib/preferences";
 import { fa } from "@/lib/calendar";
 import { PALETTES, type Background, type CardStyle } from "@/lib/card-style";
+import { LayoutSection, type HomeLayout } from "./layout-editor";
 
 const MONTH_NAME_CHOICES: { value: "modern" | "avestan"; label: string }[] = [
   { value: "modern", label: "امروزی" },
@@ -92,10 +93,12 @@ function CardChoice({ style, backgrounds, onChange }: { style: CardStyle; backgr
   );
 }
 
-export function SettingsMenu({ card, months }: {
+export function SettingsMenu({ card, months, layout }: {
   card?: { style: CardStyle; backgrounds: Background[]; onChange: (next: CardStyle) => void };
   // Optional like `card`: a surface with no month names to rename passes nothing.
   months?: { avestan: boolean; onChange: (next: boolean) => void };
+  // The host owns the hook, because it draws the rows; a page with no rows to order passes nothing.
+  layout?: HomeLayout;
 } = {}) {
   const [open, setOpen] = useState(false);
   const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFERENCES);
@@ -121,9 +124,12 @@ export function SettingsMenu({ card, months }: {
     try { localStorage.setItem(PREFERENCE_KEYS[key], value); setStorageError(false); } catch { setStorageError(true); }
   }
   return <div ref={menu} className="relative">
-    <button type="button" aria-label="تنظیمات نمایش" aria-expanded={open} aria-controls="display-settings" onClick={() => setOpen((value) => !value)} className={`icon-button size-9 ${open ? "bg-leaf text-forest" : ""}`}><Settings2 size={17} /></button>
+    <button type="button" aria-label="تنظیمات نمایش" aria-expanded={open} aria-controls="display-settings" onClick={() => { if (!open) layout?.begin(); setOpen((value) => !value); }} className={`icon-button size-9 ${open ? "bg-leaf text-forest" : ""}`}><Settings2 size={17} /></button>
     {/* Phones pin the panel to the viewport so a large root font cannot push it off-screen */}
-    {open && <div id="display-settings" className="z-40 space-y-3 rounded-2xl border border-line bg-surface p-4 shadow-lg max-sm:fixed max-sm:inset-x-4 max-sm:top-20 sm:absolute sm:left-0 sm:top-11 sm:w-72">
+    {/* max-h + scroll: with the row list on top the panel can be taller than a phone in landscape. */}
+    {open && <div id="display-settings" className="z-40 max-h-[calc(100dvh-6rem)] space-y-3 overflow-y-auto rounded-2xl border border-line bg-surface p-4 shadow-lg max-sm:fixed max-sm:inset-x-4 max-sm:top-20 sm:absolute sm:left-0 sm:top-11 sm:w-72">
+      {/* First: it is about the page, not how text looks, and at the bottom it sat behind ~45 tab stops of swatches. */}
+      {layout && <LayoutSection layout={layout} />}
       <Choice label="پوسته" options={THEMES} value={prefs.theme} onChange={(value) => update("theme", value)} />
       <AccentChoice value={prefs.accent} onChange={(value) => update("accent", value)} />
       <Choice label="نقش کارت امروز" options={MOTIFS} value={prefs.motif} onChange={(value) => update("motif", value)} stacked />
