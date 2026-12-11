@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/lib/downloads.ts
-// Version: 0.9.52 — 2026-11-20
+// Version: 0.9.53 — 2026-12-11
 // Why: The ways to get the calendar onto a device, and the honest status of
 //      each. Kept as data so /download cannot claim something that is not
 //      built: a method with no `href` renders no button, and a store listing
@@ -201,10 +201,17 @@ export function appsPanel(apkUrl: string | null, appStoreUrl: string | null = nu
     iphone
       ? {
           id: 'ios',
-          name: 'آیفون',
+          name: 'آیفون و آیپد',
           status: 'ready',
+          // 1.1 (build 3, released 21 Nov 2026) is what these points describe:
+          // iPad (TARGETED_DEVICE_FAMILY 1,2), the systemMedium widget, the
+          // FileExport share sheet and the spoken labels. The device backup
+          // exclusion is NOT listed: it is unverified on a real device.
           points: [
-            'ویجت صفحهٔ خانه و صفحهٔ قفل',
+            'ویجت صفحهٔ خانه در اندازهٔ کوچک و پهن، و ویجت صفحهٔ قفل',
+            'روی آیپد هم کار می‌کند',
+            'فایل «تاریخ‌های من» و کارت روز را از برگهٔ اشتراک‌گذاری می‌فرستی',
+            'سازگار با صفحه‌خوان VoiceOver: هر روز تقویم و هر ویجت را یک جملهٔ کامل می‌خواند',
             // Deployment targets: the app 15.0, the widget extension 16.0 (the
             // lock-screen families need it).
             'iOS ۱۵ یا بالاتر؛ ویجت‌ها iOS ۱۶ می‌خواهند.',
@@ -239,6 +246,6 @@ export const APPS = appsPanel(ANDROID_APK_URL, APP_STORE_URL);
 // labelled as an example — so a static page never shows a stale «today».
 export const WIDGETS = [
   { id: 'small', name: 'کوچک', size: '۱×۱', on: 'اندروید و آیفون', shows: 'روز هفته، روز و ماه' },
-  { id: 'wide', name: 'پهن', size: '۴×۱', on: 'اندروید', shows: 'تاریخ کامل، روز هفته و مناسبت' },
+  { id: 'wide', name: 'پهن', size: '۴×۱', on: 'اندروید و آیفون', shows: 'تاریخ کامل، روز هفته و مناسبت' },
   { id: 'lock', name: 'صفحهٔ قفل', size: null, on: 'آیفون', shows: 'تاریخ و مناسبت، زیر ساعت' },
 ] as const;

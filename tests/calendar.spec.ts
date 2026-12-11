@@ -1023,6 +1023,12 @@ test("the download page states each method's real status", async ({ page }) => {
   const ios = page.locator("#app-ios");
   await expect(ios.getByRole("link", { name: "دریافت از App Store" }))
     .toHaveAttribute("href", "https://apps.apple.com/app/id6819758617");
+  // 1.1 (21 Nov): the card names iPad and what that version added.
+  await expect(ios).toContainText("آیفون و آیپد");
+  await expect(ios).toContainText("آیپد");
+  await expect(ios).toContainText("اشتراک‌گذاری");
+  await expect(ios).toContainText("VoiceOver");
+  await expect(ios).not.toContainText("پشتیبان");
   await expect(apps).not.toContainText("در دست ساخت");
   await expect(apps).not.toContainText("هنوز معلوم نیست");
   const next = page.getByRole("region", { name: "بقیهٔ چیزهایی که در راه است" });
