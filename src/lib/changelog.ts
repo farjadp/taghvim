@@ -1,6 +1,6 @@
 // ============================================================================
 // Source: src/lib/changelog.ts
-// Version: 0.11.29 — 2026-12-11
+// Version: 0.11.30 — 2026-12-11
 // Why: The release history and the shortlist of what is being considered next,
 //      as data. Rendered by /changelog; nothing else reads it.
 //      WRITTEN FOR VISITORS, NOT FOR US. Work that changes nothing a visitor can
@@ -40,7 +40,7 @@ export const RELEASES: Release[] = [
   {
     version: '0.9.55',
     at: '2026-12-11T14:42:30-05:00',
-    status: 'ready',
+    status: 'live',
     title: 'اندروید ۱٫۷: تقویم ماه بالای صفحه',
     changes: [
       { kind: 'changed', text: 'در برنامهٔ اندروید، تقویم ماه حالا بالای صفحه است.' },
